@@ -12,16 +12,3 @@ services:
       TZ: Asia/Taipei
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
-      - "com.centurylinklabs.watchtower.scope=888box"
-
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: watchtower-888box
-    restart: unless-stopped
-    environment:
-      DOCKER_API_VERSION: "1.44"
-      WATCHTOWER_SCOPE: "888box"
-      WATCHTOWER_POLL_INTERVAL: 300
-      WATCHTOWER_CLEANUP: "true"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock

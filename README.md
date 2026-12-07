@@ -137,9 +137,9 @@ async function uploadAsset(filePath) {
 
 888box 官方映像檔已發布至 Docker Hub 與 GitHub Container Registry，支援 **Multi-Arch（`linux/amd64` 與 `linux/arm64`，完全相容 AWS Graviton 與 Apple Silicon）**。
 
-### 方式一：Docker Compose（含 Watchtower 更新）
+### 方式一：Docker Compose
 
-正式映像由 GitHub Actions 在測試通過後建置並發布至 Docker Hub。各主機的 Watchtower 以 `888box` scope 每五分鐘檢查 `latest`，再自行更新容器。
+正式映像由 GitHub Actions 在測試通過後建置並發布至 Docker Hub。容器預設帶入 `com.centurylinklabs.watchtower.enable=true`，可交由主機統一執行的 `ghcr.io/nicholas-fedor/watchtower:latest` 自動更新，不再於單一專案內捆綁已停更的 `containrrr/watchtower`。
 
 建立 `docker-compose.yml`：
 
@@ -158,19 +158,6 @@ services:
       TZ: Asia/Taipei
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
-      - "com.centurylinklabs.watchtower.scope=888box"
-
-  watchtower:
-    image: containrrr/watchtower:latest
-    container_name: watchtower-888box
-    restart: unless-stopped
-    environment:
-      DOCKER_API_VERSION: "1.44"
-      WATCHTOWER_SCOPE: "888box"
-      WATCHTOWER_POLL_INTERVAL: 300
-      WATCHTOWER_CLEANUP: "true"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
 ```
 
 啟動服務：

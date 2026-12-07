@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.07] - 2026-12-07
+
+### 🧹 移除內建舊版 `containrrr/watchtower` Sidecar
+- 移除 `docker-compose.yml` 與 `README.md` 內已停更的 `containrrr/watchtower:latest` 服務定義、`DOCKER_API_VERSION=1.44` 及 `com.centurylinklabs.watchtower.scope=888box` 隔離標籤。
+- 保留 `com.centurylinklabs.watchtower.enable=true`，改由各部署主機統一執行的 `ghcr.io/nicholas-fedor/watchtower:latest` 管理自動更新。
+
 ## [2026.10.3] - 2026-10-21
 
 ### 🔒 PHP 上傳進度安全設定與映像部署收斂
