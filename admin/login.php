@@ -147,18 +147,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             margin-top: 72px;
         }
         
-        h2 {
+        .login-container h2 {
             margin-bottom: 1.5rem;
             font-size: 1.75rem;
             font-weight: 600;
             text-align: center;
         }
         
-        .form-group {
+        .login-container .form-group {
             margin-bottom: 1.25rem;
         }
         
-        label {
+        .login-container label {
             display: block;
             margin-bottom: 0.5rem;
             font-size: 0.875rem;
@@ -195,7 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             height: 1.125rem;
         }
         
-        input {
+        .login-container input {
             width: 100%;
             padding: 0.75rem 1rem;
             font-size: 0.875rem;
@@ -207,17 +207,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             transition: all 0.3s ease;
         }
         
-        input:focus {
+        .login-container input:focus {
             border-color: rgba(255, 255, 255, 0.4);
             background: rgba(255, 255, 255, 0.15);
             box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
         }
         
-        input::placeholder {
+        .login-container input::placeholder {
             color: rgba(255, 255, 255, 0.5);
         }
         
-        button {
+        .login-container button {
             width: 100%;
             padding: 0.75rem;
             margin-top: 1rem;
@@ -230,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             transition: all 0.3s ease;
         }
         
-        button:hover {
+        .login-container button:hover {
             border-color: rgba(255, 255, 255, 0.4);
             background: rgba(255, 255, 255, 0.35);
             box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);

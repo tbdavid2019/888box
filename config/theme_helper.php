@@ -194,6 +194,9 @@ function renderThemeStyles($pdo) {
         top: auto;
         right: auto;
         z-index: auto;
+        box-sizing: border-box;
+        height: var(--nav-control-height);
+        padding: 3px 4px;
         box-shadow: none;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
@@ -203,11 +206,19 @@ function renderThemeStyles($pdo) {
         color: <?= $theme['muted'] ?> !important;
         font-size: 0.72rem;
         font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
     }
     .box-language-switcher button {
+        width: auto;
         min-width: 28px;
+        height: 26px;
         min-height: 26px;
-        padding: 2px 9px;
+        margin: 0;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border: 1px solid transparent;
         border-radius: 999px;
         background: transparent;
@@ -216,6 +227,8 @@ function renderThemeStyles($pdo) {
         font: inherit;
         font-size: 0.76rem;
         font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
         transition: background 160ms ease, color 160ms ease, transform 160ms ease;
     }
     .box-language-switcher button:hover,
