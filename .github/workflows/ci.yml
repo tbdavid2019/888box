@@ -25,7 +25,7 @@ jobs:
       - name: PHP Syntax Lint (php -l)
         run: |
           echo "🔍 Linting all PHP files..."
-          find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \;
+          find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4

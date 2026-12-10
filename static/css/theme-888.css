@@ -1023,21 +1023,21 @@ table.users-table tr:hover td {
 
 #settings-modal .settings-panel-section label,
 #settings-modal .form-group label,
-#settings-modal .radio-group label,
-#settings-modal .radio-group label span {
+.radio-group label,
+.radio-group label span {
     color: #2b251a !important;
 }
 
-#settings-modal .radio-group input[type="radio"] {
+.radio-group input[type="radio"] {
     border: 2px solid #6b5b38 !important;
     background: #fffefa !important;
 }
 
-#settings-modal .radio-group input[type="radio"]:checked {
+.radio-group input[type="radio"]:checked {
     border-color: #17324d !important;
 }
 
-#settings-modal .radio-group input[type="radio"]::before {
+.radio-group input[type="radio"]::before {
     background: #17324d !important;
 }
 
@@ -1511,6 +1511,19 @@ footer a {
     border-color: #9b8350 !important;
 }
 
+.admin-users-page .btn-icon.danger:hover {
+    color: #991b1b !important;
+    background: #fee2e2 !important;
+    border-color: #991b1b !important;
+}
+
+.admin-users-page .btn-icon.is-copied,
+.admin-users-page .btn-icon.is-copied:hover {
+    color: #166534 !important;
+    background: #dcfce7 !important;
+    border-color: #166534 !important;
+}
+
 .audio-container {
     background: #fff2d1 !important;
     border-color: #9b8350 !important;
@@ -1542,6 +1555,12 @@ footer a {
     color: #17324d !important;
     background: #fff9e8 !important;
     border-color: #fff9e8 !important;
+}
+
+.queue-header .btn-clear-queue:hover {
+    color: #991b1b !important;
+    background: #fee2e2 !important;
+    border-color: #991b1b !important;
 }
 
 .admin-footer a {
