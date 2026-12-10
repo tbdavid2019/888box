@@ -659,13 +659,18 @@
 }
 
 .settings-cancel-btn {
-    padding: 7px 14px;
+    width: auto !important;
+    height: auto !important;
+    min-width: 72px;
+    min-height: 36px;
+    padding: 7px 16px;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.05);
     color: #c0caf5;
     font-size: 0.86rem;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: all 160ms ease;
 }

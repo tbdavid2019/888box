@@ -143,7 +143,7 @@ function renderThemeStyles($pdo) {
         color: <?= $theme['content'] ?> !important;
     }
     
-    p, span, label, td, th, div.video-info, div.file-info p {
+    p, label, td, div.video-info, div.file-info p {
         color: <?= $theme['content'] ?> !important;
     }
 
@@ -206,9 +206,9 @@ function renderThemeStyles($pdo) {
     }
     .box-language-switcher button {
         min-width: 28px;
-        min-height: 28px;
-        padding: 2px 8px;
-        border: 0;
+        min-height: 26px;
+        padding: 2px 9px;
+        border: 1px solid transparent;
         border-radius: 999px;
         background: transparent;
         color: <?= $theme['content'] ?> !important;
@@ -328,13 +328,14 @@ function renderThemeStyles($pdo) {
         height: 16px;
     }
     .box-site-separator {
-        color: <?= $theme['muted'] ?>;
+        color: <?= $theme['content'] ?>;
         font-size: 0.85rem;
+        font-weight: 700;
     }
     .box-site-context {
-        color: <?= $theme['muted'] ?> !important;
+        color: <?= $theme['title'] ?> !important;
         font-size: 0.92rem;
-        font-weight: 600;
+        font-weight: 700;
         white-space: nowrap;
     }
     .box-site-header-action {
@@ -372,7 +373,10 @@ function renderThemeStyles($pdo) {
         outline-offset: 2px !important;
     }
     .box-site-header + .video-main,
-    .box-site-header + main {
+    .box-site-header + main,
+    .box-site-header + .gallery,
+    .box-site-header + .admin-toolbar-row,
+    .box-site-header + .users-container {
         margin-top: 24px;
     }
     .box-site-header + .login-container {

@@ -262,7 +262,7 @@ try {
         }
     </style>
     <?php renderThemeStyles($pdo); ?>
-    <link rel="stylesheet" href="/static/css/theme-888.css?v=2">
+    <link rel="stylesheet" href="/static/css/theme-888.css?v=3">
     <?php renderTurnstileScript($pdo, 'upload'); ?>
     <?php renderTurnstileJsHelper($pdo, 'upload'); ?>
     <?php renderCustomTrackingCode($pdo); ?>

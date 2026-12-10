@@ -1273,7 +1273,7 @@ $jsonLd = [
             border-radius: 30px;
         }
     </style>
-    <link rel="stylesheet" href="/static/css/theme-888.css?v=2">
+    <link rel="stylesheet" href="/static/css/theme-888.css?v=3">
     <?php renderCustomTrackingCode($pdo); ?>
 </head>
 <body>
