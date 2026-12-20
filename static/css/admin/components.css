@@ -4,20 +4,23 @@
 .pagination {
     display: flex;
     position: fixed;
-    bottom: 0;
+    bottom: env(safe-area-inset-bottom);
     left: 50%;
     transform: translateX(-50%);
     z-index: 10;
 }
 
 .page-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 5px;
-    width: 30px;
-    height: 30px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 6px;
     margin: 5px;
     text-align: center;
-    line-height: 30px;
+    line-height: 1;
     color: var(--text-light);
     text-decoration: none;
     transition: background-color 0.3s, color 0.3s;

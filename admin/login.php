@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>登入</title>
     <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/fonts.css">
@@ -112,15 +112,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-        }
-        
-        html {
-        }
-
-        a, button, input {
-        }
-
-        p, span, h2, label {
         }
         
         body {
@@ -175,19 +166,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         .toggle-password {
             position: absolute;
-            right: 0.75rem;
+            right: 0.5rem;
             top: 50%;
             transform: translateY(-50%);
+            width: auto !important;
+            margin-top: 0 !important;
+            padding: 0.35rem !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: var(--text-muted) !important;
             cursor: pointer;
-            opacity: 0.5;
-            transition: all 0.3s ease;
             display: flex;
             align-items: center;
+            justify-content: center;
         }
         
         .toggle-password:hover {
-            opacity: 1;
-            transform: translateY(-50%) scale(1.1);
+            color: var(--text-main) !important;
+            background: transparent !important;
+            transform: translateY(-50%) scale(1.08);
         }
         
         .toggle-password .icon {
@@ -348,17 +346,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <form method="post">
                 <input type="hidden" name="action" value="<?= $isDemoMode ? 'demo_login' : 'login' ?>">
                 <div class="form-group">
-                    <label for="username">帳號：</label>
-                    <input type="text" name="username" <?= $isDemoMode ? 'disabled placeholder="示範模式無需填寫"' : 'required' ?>>
+                    <label for="login-username">帳號：</label>
+                    <input type="text" id="login-username" name="username" <?= $isDemoMode ? 'disabled placeholder="示範模式無需填寫"' : 'required' ?>>
                 </div>
                 <div class="form-group">
-                    <label for="password">密碼：</label>
+                    <label for="login-password">密碼：</label>
                     <div class="password-input-wrapper">
-                        <input type="password" name="password" <?= $isDemoMode ? 'disabled placeholder="示範模式無需填寫"' : 'required' ?>>
+                        <input type="password" id="login-password" name="password" <?= $isDemoMode ? 'disabled placeholder="示範模式無需填寫"' : 'required' ?>>
                         <?php if (!$isDemoMode): ?>
-                        <span class="toggle-password">
+                        <button type="button" class="toggle-password" aria-label="顯示密碼" aria-pressed="false">
                             <i data-lucide="eye" class="icon"></i>
-                        </span>
+                        </button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -393,29 +391,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <form method="post">
                 <input type="hidden" name="action" value="reset">
                 <div class="form-group">
-                    <label for="username">使用者名稱：</label>
-                    <input type="text" name="username" required placeholder="請輸入要重設密碼的使用者名稱">
+                    <label for="reset-username">使用者名稱：</label>
+                    <input type="text" id="reset-username" name="username" required placeholder="請輸入要重設密碼的使用者名稱">
                 </div>
                 <div class="form-group">
-                    <label for="token">API Token：</label>
-                    <input type="text" name="token" required placeholder="請輸入該帳號的 API Token 以驗證身分">
+                    <label for="reset-token">API Token：</label>
+                    <input type="text" id="reset-token" name="token" required placeholder="請輸入該帳號的 API Token 以驗證身分">
                 </div>
                 <div class="form-group">
-                    <label for="new_password">新密碼：</label>
+                    <label for="reset-new-password">新密碼：</label>
                     <div class="password-input-wrapper">
-                        <input type="password" name="new_password" required minlength="6" placeholder="至少 6 個字元">
-                        <span class="toggle-password">
+                        <input type="password" id="reset-new-password" name="new_password" required minlength="6" placeholder="至少 6 個字元">
+                        <button type="button" class="toggle-password" aria-label="顯示密碼" aria-pressed="false">
                             <i data-lucide="eye" class="icon"></i>
-                        </span>
+                        </button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="confirm_password">確認密碼：</label>
+                    <label for="reset-confirm-password">確認密碼：</label>
                     <div class="password-input-wrapper">
-                        <input type="password" name="confirm_password" required minlength="6" placeholder="再次輸入新密碼">
-                        <span class="toggle-password">
+                        <input type="password" id="reset-confirm-password" name="confirm_password" required minlength="6" placeholder="再次輸入新密碼">
+                        <button type="button" class="toggle-password" aria-label="顯示密碼" aria-pressed="false">
                             <i data-lucide="eye" class="icon"></i>
-                        </span>
+                        </button>
                     </div>
                 </div>
                 <?php if ($turnstileEnabledForLogin): ?>
@@ -461,13 +459,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             document.querySelectorAll('.toggle-password').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const input = btn.previousElementSibling;
-                    if (input.type === 'password') {
-                        input.type = 'text';
-                        btn.innerHTML = '<i data-lucide="eye-off" class="icon"></i>';
-                    } else {
-                        input.type = 'password';
-                        btn.innerHTML = '<i data-lucide="eye" class="icon"></i>';
-                    }
+                    if (!input) return;
+                    const willShow = input.type === 'password';
+                    input.type = willShow ? 'text' : 'password';
+                    btn.setAttribute('aria-pressed', willShow ? 'true' : 'false');
+                    btn.setAttribute('aria-label', willShow ? '隱藏密碼' : '顯示密碼');
+                    btn.innerHTML = `<i data-lucide="${willShow ? 'eye-off' : 'eye'}" class="icon"></i>`;
                     if (window.lucide) lucide.createIcons();
                 });
             });

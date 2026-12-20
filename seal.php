@@ -56,7 +56,9 @@ $modeLabels = [
 <html lang="zh-Hant">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffb010">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <title><?= htmlspecialchars($pageTitle) ?> - 888 BOX</title>
     <style>
         :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff0cc; color: #2b251a; }
@@ -71,6 +73,10 @@ $modeLabels = [
         input { margin: 8px 0 12px; color: #2b251a; background: #fffefa; border: 1px solid #6b5b38; }
         .status { margin: 24px 0; padding: 18px; border: 1px solid #9b8350; border-radius: 12px; background: #fff2d1; }
         .muted { color: #655a43; font-size: .92rem; }
+        .action-result { padding: 0; border-radius: 8px; }
+        .action-result.is-success { padding: 10px 12px; color: #166534; background: #dcfce7; border: 1px solid #166534; }
+        .action-result.is-error { padding: 10px 12px; color: #991b1b; background: #fee2e2; border: 1px solid #991b1b; }
+        button:disabled { opacity: 0.7; cursor: not-allowed; }
         .actions { display: grid; gap: 12px; margin-top: 18px; }
         a { color: #17324d; }
         :focus-visible { outline: 3px solid #17324d; outline-offset: 3px; }
@@ -96,12 +102,12 @@ $modeLabels = [
 
     <?php if ($pulseSeal && $seal['mode'] === SEAL_MODE_DMS && $state === 'locked'): ?>
         <label for="new-interval">新的 Pulse 間隔（分鐘）</label>
-        <input id="new-interval" type="number" min="5" max="43200" value="<?= max(5, (int)$seal['pulse_interval'] / 60) ?>">
+        <input id="new-interval" type="number" min="5" max="43200" value="<?= max(5, (int)round((int)$seal['pulse_interval'] / 60)) ?>">
         <div class="actions">
             <button type="button" id="pulse-button">Pulse，延長鎖定</button>
             <button type="button" class="danger" id="burn-button">Burn，銷毀 Seal</button>
         </div>
-        <p id="action-result" class="muted action-result"></p>
+        <p id="action-result" class="muted action-result" role="status" aria-live="polite"></p>
     <?php endif; ?>
 
     <p class="muted"><a href="/">返回 888 BOX</a></p>
@@ -137,7 +143,15 @@ $modeLabels = [
         return payload;
     }
 
-    document.getElementById('pulse-button')?.addEventListener('click', async () => {
+    const pulseBtn = document.getElementById('pulse-button');
+    const burnBtn = document.getElementById('burn-button');
+    const setBusy = (busy) => {
+        if (pulseBtn) pulseBtn.disabled = busy;
+        if (burnBtn) burnBtn.disabled = busy;
+    };
+
+    pulseBtn?.addEventListener('click', async () => {
+        setBusy(true);
         try {
             const interval = Math.max(5, Number(document.getElementById('new-interval').value || 5));
             await callSealAction('seal_pulse', { new_interval: String(interval * 60) });
@@ -149,11 +163,13 @@ $modeLabels = [
             result.classList.add('is-error');
             result.classList.remove('is-success');
             result.textContent = error.message;
+            setBusy(false);
         }
     });
 
-    document.getElementById('burn-button')?.addEventListener('click', async () => {
+    burnBtn?.addEventListener('click', async () => {
         if (!window.confirm('確定要永久銷毀此 Seal？')) return;
+        setBusy(true);
         try {
             await callSealAction('seal_burn', {});
             result.classList.add('is-success');
@@ -164,6 +180,7 @@ $modeLabels = [
             result.classList.add('is-error');
             result.classList.remove('is-success');
             result.textContent = error.message;
+            setBusy(false);
         }
     });
 </script>

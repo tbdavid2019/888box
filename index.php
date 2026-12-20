@@ -37,15 +37,15 @@ if (!headers_sent()) {
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>888 BOX｜個人檔案中心</title>
     <meta name="description" content="888 BOX 是專業、高效、安全的個人檔案中心，支援圖片、影片、音訊與文件託管，提供 WebP 壓縮、Podcast RSS 同步與線上閱讀功能。">
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="<?= $base ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>">
 
     <!-- LLMs.txt for AI Agents -->
-    <link rel="help" type="text/markdown" href="<?= $base ?>/llms.txt" title="LLM Context Documentation">
+    <link rel="help" type="text/markdown" href="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>/llms.txt" title="LLM Context Documentation">
 
     <!-- Search engine favicon (PNG + ICO required by Google) -->
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
@@ -62,11 +62,11 @@ if (!headers_sent()) {
     <!-- Open Graph -->
     <meta property="og:title" content="888 BOX｜個人檔案中心">
     <meta property="og:description" content="專業、高效、安全的個人檔案中心，支援圖片、影片、音訊與文件託管。">
-    <meta property="og:image" content="<?= $base ?>/static/og-image.png?v=30f0c30">
+    <meta property="og:image" content="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>/static/og-image.png?v=30f0c30">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="<?= $base ?>">
+    <meta property="og:url" content="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>">
     <meta property="og:site_name" content="888 BOX">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
@@ -75,28 +75,28 @@ if (!headers_sent()) {
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="888 BOX｜個人檔案中心">
     <meta name="twitter:description" content="專業、高效、安全的個人檔案中心，支援圖片、影片、音訊與文件託管。">
-    <meta name="twitter:image" content="<?= $base ?>/static/og-image.png?v=30f0c30">
+    <meta name="twitter:image" content="<?= htmlspecialchars($base, ENT_QUOTES, 'UTF-8') ?>/static/og-image.png?v=30f0c30">
 
     <!-- Browser theme color -->
     <meta name="theme-color" content="#ffb010">
 
     <!-- Structured data (JSON-LD) -->
     <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "888 BOX",
-        "url": "<?= $base ?>",
-        "description": "專業、高效、安全的個人檔案中心，支援圖片、影片、音訊與文件託管。",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-                "@type": "EntryPoint",
-                "urlTemplate": "<?= $base ?>/api.php?action=search&q={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
-        }
-    }
+    <?= json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => '888 BOX',
+        'url' => $base,
+        'description' => '專業、高效、安全的個人檔案中心，支援圖片、影片、音訊與文件託管。',
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => [
+                '@type' => 'EntryPoint',
+                'urlTemplate' => $base . '/api.php?action=search&q={search_term_string}',
+            ],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
     </script>
 
     <link rel="stylesheet" href="/static/css/portal.css?v=<?php echo time(); ?>">
@@ -105,12 +105,12 @@ if (!headers_sent()) {
     <?php renderTurnstileJsHelper($pdo, 'upload'); ?>
     <style>
         .stats-badge {
-            background: rgba(122, 162, 247, 0.14);
-            border: 1px solid rgba(122, 162, 247, 0.18);
+            background: #fff2d1;
+            border: 1px solid #9b8350;
             color: var(--text-primary);
             padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
             margin-top: 10px;
             display: inline-block;
         }
@@ -118,11 +118,11 @@ if (!headers_sent()) {
         .portal-footer {
             margin-top: 60px;
             color: var(--text-secondary);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
         }
 
         .portal-footer a {
-            color: rgba(125, 207, 255, 0.72);
+            color: var(--link-color);
             text-decoration: none;
             font-weight: bold;
         }
@@ -145,7 +145,7 @@ if (!headers_sent()) {
 
     <!-- 跨類型全能智慧上傳面板 -->
     <div class="universal-upload-panel" id="universalUploadPanel">
-        <div class="dropzone-box" id="universalDropzone" onclick="document.getElementById('universalFileInput').click()">
+        <div class="dropzone-box" id="universalDropzone" role="button" tabindex="0" aria-label="拖曳或點擊選擇要上傳的檔案">
             <input type="file" id="universalFileInput" multiple style="display: none;">
             <div class="dropzone-icon">
                 <i data-lucide="upload-cloud"></i>
@@ -213,8 +213,8 @@ if (!headers_sent()) {
 
     <footer class="portal-footer">
         &copy; <?= date('Y') ?> 888 BOX. All rights reserved. <br>
-        Created by <a href="https://david888.com" target="_blank">DAVID888</a> | 
-        <a href="/skill.php" target="_blank" style="display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="bot" style="width: 15px; height: 15px;"></i> AI Agent Skills</a>
+        Created by <a href="https://david888.com" target="_blank" rel="noopener noreferrer">DAVID888</a> | 
+        <a href="/skill.php" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px;"><i data-lucide="bot" style="width: 15px; height: 15px;"></i> AI Agent Skills</a>
     </footer>
 
     <script src="/static/js/lucide.min.js"></script>
@@ -253,6 +253,16 @@ if (!headers_sent()) {
             const dropzone = document.getElementById('universalDropzone');
             const fileInput = document.getElementById('universalFileInput');
             if (!dropzone || !fileInput) return;
+
+            dropzone.addEventListener('click', (e) => {
+                if (e.target !== fileInput) fileInput.click();
+            });
+            dropzone.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
 
             ['dragenter', 'dragover'].forEach(eventName => {
                 dropzone.addEventListener(eventName, (e) => {
@@ -318,22 +328,49 @@ if (!headers_sent()) {
             itemEl.className = 'queue-item';
             itemEl.id = itemId;
 
-            itemEl.innerHTML = `
-                <div class="queue-item-info">
-                    <span class="type-badge ${fileInfo.category}">
-                        <i data-lucide="${fileInfo.icon}" style="width: 12px; height: 12px;"></i>
-                        ${fileInfo.label}
-                    </span>
-                    <span class="queue-item-name" title="${file.name}">${file.name}</span>
-                    <span class="queue-item-size">(${formatBytes(file.size)})</span>
-                </div>
-                <div class="queue-item-actions">
-                    <span class="status-text" style="font-size: 0.78rem; color: #7dcfff;">上傳中 0%...</span>
-                </div>
-                <div class="queue-progress-bar">
-                    <div class="queue-progress-fill" style="width: 0%;"></div>
-                </div>
-            `;
+            const infoEl = document.createElement('div');
+            infoEl.className = 'queue-item-info';
+
+            const badgeEl = document.createElement('span');
+            badgeEl.className = `type-badge ${fileInfo.category}`;
+            const badgeIcon = document.createElement('i');
+            badgeIcon.setAttribute('data-lucide', fileInfo.icon);
+            badgeIcon.style.width = '12px';
+            badgeIcon.style.height = '12px';
+            badgeEl.appendChild(badgeIcon);
+            badgeEl.appendChild(document.createTextNode(' ' + fileInfo.label));
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'queue-item-name';
+            nameEl.setAttribute('title', file.name);
+            nameEl.textContent = file.name;
+
+            const sizeEl = document.createElement('span');
+            sizeEl.className = 'queue-item-size';
+            sizeEl.textContent = `(${formatBytes(file.size)})`;
+
+            infoEl.appendChild(badgeEl);
+            infoEl.appendChild(nameEl);
+            infoEl.appendChild(sizeEl);
+
+            const actionsWrap = document.createElement('div');
+            actionsWrap.className = 'queue-item-actions';
+            const statusSpan = document.createElement('span');
+            statusSpan.className = 'status-text';
+            statusSpan.style.fontSize = '0.82rem';
+            statusSpan.textContent = '上傳中 0%...';
+            actionsWrap.appendChild(statusSpan);
+
+            const progressBarEl = document.createElement('div');
+            progressBarEl.className = 'queue-progress-bar';
+            const progressFillEl = document.createElement('div');
+            progressFillEl.className = 'queue-progress-fill';
+            progressFillEl.style.width = '0%';
+            progressBarEl.appendChild(progressFillEl);
+
+            itemEl.appendChild(infoEl);
+            itemEl.appendChild(actionsWrap);
+            itemEl.appendChild(progressBarEl);
 
             list.prepend(itemEl);
             if (window.lucide) lucide.createIcons();
@@ -375,16 +412,24 @@ if (!headers_sent()) {
                         
                         const actionsEl = itemEl.querySelector('.queue-item-actions');
                         if (actionsEl) {
-                            actionsEl.innerHTML = `
-                                <button type="button" class="btn-queue-action btn-queue-copy" onclick="copyText('${pageUrl}', this)">
-                                    <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
-                                    <span>複製連結</span>
-                                </button>
-                                <a href="${pageUrl}" target="_blank" class="btn-queue-action btn-queue-view">
-                                    <i data-lucide="external-link" style="width: 13px; height: 13px;"></i>
-                                    <span>查看</span>
-                                </a>
-                            `;
+                            actionsEl.innerHTML = '';
+                            const safeUrl = (typeof pageUrl === 'string' && /^(https?:\/\/|\/)/i.test(pageUrl)) ? pageUrl : '#';
+
+                            const copyBtn = document.createElement('button');
+                            copyBtn.type = 'button';
+                            copyBtn.className = 'btn-queue-action btn-queue-copy';
+                            copyBtn.innerHTML = '<i data-lucide="copy" style="width: 13px; height: 13px;"></i><span>複製連結</span>';
+                            copyBtn.addEventListener('click', () => copyText(safeUrl, copyBtn));
+
+                            const viewLink = document.createElement('a');
+                            viewLink.href = safeUrl;
+                            viewLink.target = '_blank';
+                            viewLink.rel = 'noopener noreferrer';
+                            viewLink.className = 'btn-queue-action btn-queue-view';
+                            viewLink.innerHTML = '<i data-lucide="external-link" style="width: 13px; height: 13px;"></i><span>查看</span>';
+
+                            actionsEl.appendChild(copyBtn);
+                            actionsEl.appendChild(viewLink);
                             if (window.lucide) lucide.createIcons();
                         }
                         refreshStats();

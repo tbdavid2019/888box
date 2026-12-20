@@ -25,9 +25,9 @@ try {
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>888 BOX 音訊</title>
-    <link rel="shortcut icon" href="static/favicon.svg">
+    <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
     <link rel="manifest" href="/static/site.webmanifest">
     <meta name="theme-color" content="#ffb010">
@@ -48,7 +48,7 @@ try {
     ], 'audio'); ?>
 
     <main class="video-main">
-        <div class="upload-panel" id="dropZone">
+        <div class="upload-panel" id="dropZone" role="button" tabindex="0" aria-label="拖曳或點擊選擇音訊檔案">
             <div id="uploadPrompt">
                 <div class="icon-upload"><i data-lucide="music"></i></div>
                 <h2>拖曳多部音訊檔案至此</h2>
@@ -61,16 +61,16 @@ try {
                 
                 <div class="metadata-form" style="margin-bottom: 25px; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
                     <div style="margin-bottom:15px;">
-                        <label style="display:block; margin-bottom:5px; font-weight:bold;">統一音訊標題 (留空則使用檔名)</label>
-                        <input type="text" id="batchTitle" placeholder="例如：我的精彩聲音" style="width:100%; padding:10px; border-radius:6px; border:1px solid #444; background:#222; color:#fff;">
+                        <label for="batchTitle" style="display:block; margin-bottom:5px; font-weight:bold;">統一音訊標題 (留空則使用檔名)</label>
+                        <input type="text" id="batchTitle" placeholder="例如：我的精彩聲音" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--surface-deep); color:var(--text-main);">
                     </div>
                     <div style="margin-bottom:15px;">
-                        <label style="display:block; margin-bottom:5px; font-weight:bold;">統一音訊描述</label>
-                        <textarea id="batchDesc" rows="3" placeholder="請輸入音訊描述..." style="width:100%; padding:10px; border-radius:6px; border:1px solid #444; background:#222; color:#fff;"></textarea>
+                        <label for="batchDesc" style="display:block; margin-bottom:5px; font-weight:bold;">統一音訊描述</label>
+                        <textarea id="batchDesc" rows="3" placeholder="請輸入音訊描述..." style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--surface-deep); color:var(--text-main);"></textarea>
                     </div>
                     <div>
-                        <label style="display:block; margin-bottom:5px; font-weight:bold;">存取密碼 (選填)</label>
-                        <input type="password" id="batchPass" placeholder="設定密碼後，Podcast RSS 將會排除此音訊" style="width:100%; padding:10px; border-radius:6px; border:1px solid #444; background:#222; color:#fff;" autocomplete="new-password">
+                        <label for="batchPass" style="display:block; margin-bottom:5px; font-weight:bold;">存取密碼 (選填)</label>
+                        <input type="password" id="batchPass" placeholder="設定密碼後，Podcast RSS 將會排除此音訊" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--surface-deep); color:var(--text-main);" autocomplete="new-password">
                     </div>
                     <?php renderTurnstileWidget($pdo, 'upload', 'upload', 'margin-top: 15px; display: flex; justify-content: center;'); ?>
                 </div>
@@ -125,19 +125,19 @@ try {
         </section>
     </main>
 
-    <footer style="margin-top: 40px; padding: 20px; text-align: center; color: #888; font-size: 0.9rem;">
+    <footer style="margin-top: 40px; padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
         <?php if (($_ENV['DEMO_MODE'] ?? 'false') === 'true'): ?>
-        <div style="padding: 10px; margin: 0 auto 20px auto; max-width: 800px; border-radius: 10px; font-size: 15px; font-weight: bold; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 20%); background: rgb(255 60 60 / 30%); animation: fadeIn 0.5s ease-in-out forwards;">⚠️ 示範站點 - 所有檔案皆為公開可見且可能被刪除</div>
+        <div class="notice error" style="padding: 10px; margin: 0 auto 20px auto; max-width: 800px; border-radius: 8px; border: 1px solid #991b1b; font-size: 0.95rem; font-weight: bold;">⚠️ 示範站點 - 所有檔案皆為公開可見且可能被刪除</div>
         <?php endif; ?>
         
         <div>
             <span>© <?php echo date('Y'); ?> 888 BOX</span> |
-            <span>Created by <a href="https://david888.com" target="_blank" style="color: #bbb; text-decoration: none; font-weight: bold;">DAVID888</a></span> | 
-            <a href="javascript:void(0);" onclick="forceClearCache()" style="color: #888; text-decoration: none;">清除快取並重整</a> | 
-            <a href="/skill.php" target="_blank" style="color: #888; text-decoration: none;">AI Agent Skills</a>
+            <span>Created by <a href="https://david888.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none; font-weight: bold;">DAVID888</a></span> | 
+            <a href="javascript:void(0);" onclick="forceClearCache()" style="text-decoration: none;">清除快取並重整</a> | 
+            <a href="/skill.php" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">AI Agent Skills</a>
         </div>
-        <div style="margin-top: 10px; font-size: 0.8rem; color: #666; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.5;">
-            本站不保證內容、時效與穩定性。請嚴格遵守相關法律法規，尊重版權、著作權等權利；內容均由使用者自行上傳，本站對所有檔案合法性概不負責，亦不承擔 any 法律責任。
+        <div style="margin-top: 10px; font-size: 0.8rem; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.5;">
+            本站不保證內容、時效與穩定性。請嚴格遵守相關法律法規，尊重版權、著作權等權利；內容均由使用者自行上傳，本站對所有檔案合法性概不負責，亦不承擔任何法律責任。
         </div>
     </footer>
 
@@ -150,6 +150,14 @@ try {
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
+            const dropZone = document.getElementById('dropZone');
+            const audioInput = document.getElementById('audioInput');
+            dropZone?.addEventListener('keydown', (e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && e.target === dropZone) {
+                    e.preventDefault();
+                    audioInput?.click();
+                }
+            });
         });
 
         function forceClearCache() {
@@ -158,7 +166,7 @@ try {
                     for (let name of names) caches.delete(name);
                 });
             }
-            window.location.reload(true);
+            window.location.reload();
         }
     </script>
     <!-- Webtalk Chat Widget -->

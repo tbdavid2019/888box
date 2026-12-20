@@ -27,33 +27,29 @@ try {
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>888 BOX 文件</title>
-    <link rel="shortcut icon" href="static/favicon.svg">
+    <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
     <link rel="manifest" href="/static/site.webmanifest">
     <meta name="theme-color" content="#ffb010">
     <script defer src="/static/js/pwa.js?v=3"></script>
     <link rel="stylesheet" href="static/css/video_ui.css?v=<?php echo time(); ?>"> <!-- 重用影片中心的 CSS 以保持風格一致 -->
     <link rel="stylesheet" href="static/css/seal-user-controls.css?v=<?php echo time(); ?>">
-    <?php renderThemeStyles($pdo); ?>
 
     <style>
-        :root {
-            --accent: #7dcfff;
-        }
         .file-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             width: 68px;
             height: 68px;
-            border-radius: 20px;
+            border-radius: 16px;
             margin-bottom: 20px;
-            background: rgba(125, 207, 255, 0.12);
-            border: 1px solid rgba(125, 207, 255, 0.25);
-            color: var(--accent);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #e0f2fe;
+            border: 1px solid #075985;
+            color: #075985;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .file-icon svg, .file-icon i {
             width: 34px;
@@ -61,9 +57,7 @@ try {
             stroke-width: 2.2px;
         }
         .upload-panel:hover .file-icon {
-            transform: scale(1.1) rotate(-3deg);
-            background: rgba(125, 207, 255, 0.2);
-            border-color: rgba(125, 207, 255, 0.4);
+            transform: scale(1.06);
         }
     </style>
     <?php renderThemeStyles($pdo); ?>
@@ -79,7 +73,7 @@ try {
     ], 'file'); ?>
 
     <main class="video-main">
-        <div class="upload-panel" id="dropZone">
+        <div class="upload-panel" id="dropZone" role="button" tabindex="0" aria-label="拖曳或點擊選擇文件">
             <div id="uploadPrompt">
                 <div class="file-icon"><i data-lucide="file-up"></i></div>
                 <h2>拖曳檔案至此</h2>
@@ -135,18 +129,18 @@ try {
         </section>
     </main>
 
-    <footer style="margin-top: 40px; padding: 20px; text-align: center; color: #888; font-size: 0.9rem;">
+    <footer style="margin-top: 40px; padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
         <?php if (($_ENV['DEMO_MODE'] ?? 'false') === 'true'): ?>
-        <div style="padding: 10px; margin: 0 auto 20px auto; max-width: 800px; border-radius: 10px; font-size: 15px; font-weight: bold; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 20%); background: rgb(255 60 60 / 30%); animation: fadeIn 0.5s ease-in-out forwards;">⚠️ 示範站點 - 所有檔案皆為公開可見且可能被刪除</div>
+        <div class="notice error" style="padding: 10px; margin: 0 auto 20px auto; max-width: 800px; border-radius: 8px; border: 1px solid #991b1b; font-size: 0.95rem; font-weight: bold;">⚠️ 示範站點 - 所有檔案皆為公開可見且可能被刪除</div>
         <?php endif; ?>
         
         <div>
             <span>© <?php echo date('Y'); ?> 888 BOX</span> |
-            <span>Created by <a href="https://david888.com" target="_blank" style="color: #bbb; text-decoration: none; font-weight: bold;">DAVID888</a></span> | 
-            <a href="javascript:void(0);" onclick="forceClearCache()" style="color: #888; text-decoration: none;">清除快取並重整</a> | 
-            <a href="/skill.php" target="_blank" style="color: #888; text-decoration: none;">AI Agent Skills</a>
+            <span>Created by <a href="https://david888.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none; font-weight: bold;">DAVID888</a></span> | 
+            <a href="javascript:void(0);" onclick="forceClearCache()" style="text-decoration: none;">清除快取並重整</a> | 
+            <a href="/skill.php" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">AI Agent Skills</a>
         </div>
-        <div style="margin-top: 10px; font-size: 0.8rem; color: #666; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.5;">
+        <div style="margin-top: 10px; font-size: 0.8rem; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.5;">
             本站不保證內容、時效與穩定性。請嚴格遵守相關法律法規，尊重版權、著作權等權利；內容均由使用者自行上傳，本站對所有檔案合法性概不負責，亦不承擔任何法律責任。
         </div>
     </footer>
@@ -161,6 +155,14 @@ try {
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            dropZone?.addEventListener('keydown', (e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && e.target === dropZone) {
+                    e.preventDefault();
+                    fileInput?.click();
+                }
+            });
         });
 
         function forceClearCache() {
@@ -169,7 +171,7 @@ try {
                     for (let name of names) caches.delete(name);
                 });
             }
-            window.location.reload(true);
+            window.location.reload();
         }
     </script>
     <!-- Webtalk Chat Widget -->

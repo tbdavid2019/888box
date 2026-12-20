@@ -1,5 +1,7 @@
 <?php
 session_start();
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
 if (!isset($_SESSION['loggedin']) || !$_SESSION['loggedin']) {
     require 'login.php';
     exit;
@@ -13,26 +15,25 @@ if (empty($_SERVER['HTTP_X_REQUESTED_WITH']) ||
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/rss.php';
+require_once __DIR__ . '/../config/security.php';
 $db = Database::getInstance();
 $pdo = $db->getConnection();
 $demoMode = ($_ENV['DEMO_MODE'] ?? 'false') === 'true';
 
 // 權限檢查：僅啟用狀態之管理員可存取系統設定
-$currentUserId = (int)($_SESSION['user_id'] ?? 0);
-if (!$currentUserId) {
+$auth = verifyActiveAdminSession($pdo);
+if (!$auth['ok']) {
     header('Content-Type: application/json; charset=utf-8');
-    http_response_code(401);
-    exit(json_encode(['success' => false, 'message' => '請先登入']));
+    http_response_code($auth['status']);
+    exit(json_encode(['success' => false, 'message' => $auth['message']], JSON_UNESCAPED_UNICODE));
 }
-$stmtRole = $pdo->prepare("SELECT role, status FROM users WHERE id = ?");
-$stmtRole->execute([$currentUserId]);
-$currentUserRecord = $stmtRole->fetch(PDO::FETCH_ASSOC);
-if (!$currentUserRecord || (int)$currentUserRecord['status'] === 0 || $currentUserRecord['role'] !== 'admin') {
+$adminCsrfToken = ensureAdminCsrfToken();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !verifyAdminCsrfToken()) {
     header('Content-Type: application/json; charset=utf-8');
     http_response_code(403);
-    exit(json_encode(['success' => false, 'message' => '權限不足：僅系統管理員可修改或查看系統設定']));
+    exit(json_encode(['success' => false, 'message' => 'CSRF 驗證失敗，請重新開啟設定視窗後再試'], JSON_UNESCAPED_UNICODE));
 }
-$_SESSION['role'] = 'admin';
 
 // 处理AJAX请求
 if (!empty($_POST['action'])) {
@@ -186,19 +187,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $storageConfig = Database::getStorageConfig($_POST['storage']);
             if ($storageConfig) {
                 $existingKeys = array_column($pdo->query("SELECT `key` FROM configs")->fetchAll(PDO::FETCH_ASSOC), 'key');
-                $stmt = $pdo->prepare("INSERT INTO configs (`key`, value, description) VALUES (?, ?, ?) ON CONFLICT(`key`) DO UPDATE SET description = excluded.description");
+                $insertStorageStmt = $pdo->prepare("INSERT INTO configs (`key`, value, description) VALUES (?, ?, ?) ON CONFLICT(`key`) DO UPDATE SET description = excluded.description");
+                $updateStorageStmt = $pdo->prepare("UPDATE configs SET description = ? WHERE `key` = ?");
                 foreach ($storageConfig['configs'] as $config) {
-                    if (!in_array($config['key'], $existingKeys)) {
-                        $stmt->execute([$config['key'], $config['default'], $config['description'] ?? '']);
+                    if (!in_array($config['key'], $existingKeys, true)) {
+                        $insertStorageStmt->execute([$config['key'], $config['default'], $config['description'] ?? '']);
                     } else {
-                        $stmt = $pdo->prepare("UPDATE configs SET description = ? WHERE `key` = ?");
-                        $stmt->execute([$config['description'] ?? '', $config['key']]);
+                        $updateStorageStmt->execute([$config['description'] ?? '', $config['key']]);
                     }
                 }
             }
         }
         
-        // 更新或寫入配置
+        // 更新或寫入配置（僅允許白名單鍵名，防止任意覆蓋系統設定）
+        $storageConfigsData = json_decode((string)@file_get_contents(__DIR__ . '/../config/configs.json'), true);
+        $allowedConfigKeys = [
+            'storage',
+            'max_uploads_per_day',
+            'per_page',
+            'max_file_size',
+            'max_video_size',
+            'max_audio_size',
+            'url_prefix',
+            'site_domain',
+            'output_format',
+            'active_theme',
+            'custom_tracking_code',
+            'login_restriction',
+            'turnstile_enabled',
+            'turnstile_protect_login',
+            'turnstile_protect_upload',
+            'turnstile_site_key',
+            'turnstile_secret_key',
+            'rss_token_enabled',
+            'rss_token',
+            'mail_enabled',
+            'mail_driver',
+            'mail_from_name',
+            'mail_from_email',
+            'mail_reply_to',
+            'resend_api_key',
+            'smtp_host',
+            'smtp_port',
+            'smtp_user',
+            'smtp_pass',
+            'smtp_tls',
+            'mail_reply_to_smtp',
+            'admin_emails',
+        ];
+        if (!empty($storageConfigsData['storage_types']) && is_array($storageConfigsData['storage_types'])) {
+            foreach ($storageConfigsData['storage_types'] as $storageMeta) {
+                foreach (($storageMeta['configs'] ?? []) as $cfgItem) {
+                    if (!empty($cfgItem['key']) && is_string($cfgItem['key'])) {
+                        $allowedConfigKeys[] = $cfgItem['key'];
+                    }
+                }
+            }
+        }
+        $allowedConfigKeys = array_values(array_unique($allowedConfigKeys));
+
         $stmt = $pdo->prepare("INSERT INTO configs (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
 
         if (($_POST['rss_token_enabled'] ?? 'false') === 'true' && empty($_POST['rss_token'])) {
@@ -206,25 +253,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         foreach ($_POST as $key => $value) {
-            if (!in_array($key, ['submit', 'token', 'new_password', 'confirm_password', 'test_recipient', 'test_email_recipient'])) {
-                // 自動清理誤存的 textarea style 垃圾字串
-                if ($key === 'custom_tracking_code') {
-                    $cleanVal = trim((string)$value);
-                    if (strpos($cleanVal, 'style="width:') === 0 || strpos($cleanVal, '" style="') === 0 || (strpos($cleanVal, 'box-sizing: border-box') !== false && strpos($cleanVal, '<script') === false)) {
-                        $value = '';
-                    }
-                }
-
-                // 自动处理域名和endpoint
-                if (!empty($value) && (strpos($key, '_cdn_domain') !== false || strpos($key, '_endpoint') !== false)) {
-                    $value = rtrim($value, '/');
-                    // 自动添加 https:// 协议头
-                    if (!preg_match('/^https?:\/\//', $value)) {
-                        $value = 'https://' . $value;
-                    }
-                }
-                $stmt->execute([$key, $value]);
+            if (!in_array($key, $allowedConfigKeys, true)) {
+                continue;
             }
+            if (is_array($value)) {
+                continue;
+            }
+            // 自動清理誤存的 textarea style 垃圾字串
+            if ($key === 'custom_tracking_code') {
+                $cleanVal = trim((string)$value);
+                if (strpos($cleanVal, 'style="width:') === 0 || strpos($cleanVal, '" style="') === 0 || (strpos($cleanVal, 'box-sizing: border-box') !== false && strpos($cleanVal, '<script') === false)) {
+                    $value = '';
+                }
+            }
+
+            // 自动处理域名和endpoint
+            if (!empty($value) && (strpos($key, '_cdn_domain') !== false || strpos($key, '_endpoint') !== false)) {
+                $value = rtrim((string)$value, '/');
+                // 自动添加 https:// 协议头
+                if (!preg_match('/^https?:\/\//', $value)) {
+                    $value = 'https://' . $value;
+                }
+            }
+            $stmt->execute([$key, $value]);
         }
 
         cleanupLegacyPublicRssFiles();
@@ -292,9 +343,9 @@ function renderFields($fields, $configs) {
                 <div class="password-wrapper">
                     <input type="password" name="<?= htmlspecialchars($key) ?>" id="<?= htmlspecialchars($key) ?>" value="<?= htmlspecialchars((string)$value) ?>"
                            placeholder="<?= htmlspecialchars($field['placeholder'] ?? '', ENT_QUOTES, 'UTF-8') ?>" autocomplete="new-password">
-                    <span class="toggle-password" title="顯示/隱藏密碼">
+                    <button type="button" class="toggle-password" title="顯示/隱藏密碼" aria-label="顯示密碼" aria-pressed="false">
                         <i data-lucide="eye" class="icon"></i>
-                    </span>
+                    </button>
                 </div>
             <?php elseif (($field['type'] ?? '') === 'select'): ?>
                 <select name="<?= htmlspecialchars($key) ?>" id="<?= htmlspecialchars($key) ?>"
@@ -488,13 +539,13 @@ $mailGeneralSettings = [
     'mail_from_name' => [
         'label' => '發件人名稱',
         'type' => 'text',
-        'placeholder' => 'InsightFlare',
+        'placeholder' => '888 BOX',
         'half_width' => true
     ],
     'mail_from_email' => [
         'label' => '發件人信箱',
         'type' => 'text',
-        'placeholder' => 'notify@aiurl.tw',
+        'placeholder' => 'notify@example.com',
         'half_width' => true
     ],
 ];
@@ -522,7 +573,7 @@ $smtpSettings = [
         'half_width' => true
     ],
     'smtp_port' => [
-        'label' => 'SMTP 端口',
+        'label' => 'SMTP 連接埠',
         'type' => 'number',
         'placeholder' => '587 或 465',
         'half_width' => true
@@ -557,7 +608,7 @@ $commonMailSettings = [
     'admin_emails' => [
         'label' => '管理員收件信箱',
         'type' => 'text',
-        'placeholder' => '例如：admin@aiurl.tw, alert@example.com',
+        'placeholder' => '例如：admin@example.com, alert@example.com',
         'description' => '當資產被檢舉或系統發生警報時發送通知至此信箱（多個信箱請用英文逗號分隔）',
         'half_width' => false
     ]
@@ -584,27 +635,27 @@ $commonMailSettings = [
 
     <!-- Sheet Tabs Bar -->
     <div class="settings-tabs-bar" role="tablist">
-        <button type="button" class="settings-tab-btn is-active" data-tab="general" role="tab" aria-selected="true">
+        <button type="button" class="settings-tab-btn is-active" id="tab-general" data-tab="general" role="tab" aria-selected="true" aria-controls="panel-general">
             <i data-lucide="settings"></i>
             <span>一般設定</span>
         </button>
-        <button type="button" class="settings-tab-btn" data-tab="storage" role="tab" aria-selected="false">
+        <button type="button" class="settings-tab-btn" id="tab-storage" data-tab="storage" role="tab" aria-selected="false" aria-controls="panel-storage">
             <i data-lucide="hard-drive"></i>
             <span>儲存空間</span>
         </button>
-        <button type="button" class="settings-tab-btn" data-tab="security" role="tab" aria-selected="false">
+        <button type="button" class="settings-tab-btn" id="tab-security" data-tab="security" role="tab" aria-selected="false" aria-controls="panel-security">
             <i data-lucide="shield-check"></i>
             <span>安全防護</span>
         </button>
-        <button type="button" class="settings-tab-btn" data-tab="rss" role="tab" aria-selected="false">
+        <button type="button" class="settings-tab-btn" id="tab-rss" data-tab="rss" role="tab" aria-selected="false" aria-controls="panel-rss">
             <i data-lucide="rss"></i>
             <span>Podcast RSS</span>
         </button>
-        <button type="button" class="settings-tab-btn" data-tab="appearance" role="tab" aria-selected="false">
+        <button type="button" class="settings-tab-btn" id="tab-appearance" data-tab="appearance" role="tab" aria-selected="false" aria-controls="panel-appearance">
             <i data-lucide="palette"></i>
             <span>外觀追蹤</span>
         </button>
-        <button type="button" class="settings-tab-btn" data-tab="smtp" role="tab" aria-selected="false">
+        <button type="button" class="settings-tab-btn" id="tab-smtp" data-tab="smtp" role="tab" aria-selected="false" aria-controls="panel-smtp">
             <i data-lucide="mail"></i>
             <span>郵件通知</span>
         </button>
@@ -612,6 +663,7 @@ $commonMailSettings = [
 
     <!-- Settings Form -->
     <form id="settings-form" method="POST">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($adminCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
         <?php if ($demoMode): ?>
             <div class="demo-mode-warning">
                 <span>⚠️ <strong>示範模式</strong> - 目前處於示範模式，所有設定修改都將被禁止</span>
@@ -620,14 +672,14 @@ $commonMailSettings = [
 
         <div class="settings-modal-body">
             <!-- Tab 1: 一般設定 -->
-            <div class="settings-tab-panel is-active" id="panel-general">
+            <div class="settings-tab-panel is-active" id="panel-general" role="tabpanel" aria-labelledby="tab-general">
                 <div class="settings-panel-section">
                     <?php renderFields($generalSettings, $configs); ?>
                 </div>
             </div>
 
             <!-- Tab 2: 儲存空間 -->
-            <div class="settings-tab-panel" id="panel-storage">
+            <div class="settings-tab-panel" id="panel-storage" role="tabpanel" aria-labelledby="tab-storage">
                 <div class="settings-panel-section">
                     <div class="form-group">
                         <label>主要儲存策略</label>
@@ -660,7 +712,7 @@ $commonMailSettings = [
             </div>
 
             <!-- Tab 3: 安全防護 -->
-            <div class="settings-tab-panel" id="panel-security">
+            <div class="settings-tab-panel" id="panel-security" role="tabpanel" aria-labelledby="tab-security">
                 <div class="settings-panel-section">
                     <?php renderFields($securitySettings, $configs); ?>
 
@@ -713,7 +765,7 @@ $commonMailSettings = [
             </div>
 
             <!-- Tab 4: Podcast RSS -->
-            <div class="settings-tab-panel" id="panel-rss">
+            <div class="settings-tab-panel" id="panel-rss" role="tabpanel" aria-labelledby="tab-rss">
                 <div class="settings-panel-section">
                     <div class="form-group">
                         <label>
@@ -767,21 +819,21 @@ $commonMailSettings = [
             </div>
 
             <!-- Tab 5: 外觀與追蹤 -->
-            <div class="settings-tab-panel" id="panel-appearance">
+            <div class="settings-tab-panel" id="panel-appearance" role="tabpanel" aria-labelledby="tab-appearance">
                 <div class="settings-panel-section">
                     <?php renderFields($appearanceSettings, $configs); ?>
                 </div>
             </div>
 
             <!-- Tab 6: 郵件通知 -->
-            <div class="settings-tab-panel" id="panel-smtp">
+            <div class="settings-tab-panel" id="panel-smtp" role="tabpanel" aria-labelledby="tab-smtp">
                 <div class="settings-panel-section">
                     <div style="margin-bottom: 22px;">
                         <h3 style="margin: 0 0 6px 0; font-size: 1.05rem; font-weight: 700; color: #c0caf5; display: flex; align-items: center; gap: 8px;">
                             <i data-lucide="mail" style="width: 20px; height: 20px; color: #7aa2f7;"></i>
                             <span>郵件通知</span>
                         </h3>
-                        <p style="margin: 0; font-size: 13px; color: #7f88b2;">組態系統用於傳送報告、告警和測試郵件的郵件服務。</p>
+                        <p style="margin: 0; font-size: 13px; color: #7f88b2;">設定系統用於傳送報告、告警和測試郵件的郵件服務。</p>
                     </div>
 
                     <!-- Row 1: 啟用郵件傳送 / 郵件服務, Row 2: 發件人名稱 / 發件人信箱 -->
@@ -807,7 +859,7 @@ $commonMailSettings = [
                         <label for="test-email-recipient">測試收件人</label>
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input type="email" id="test-email-recipient" name="test_email_recipient" 
-                                   placeholder="demo@insightflare.net" 
+                                   placeholder="admin@example.com" 
                                    value="<?= htmlspecialchars(explode(',', $configs['admin_emails']['value'] ?? '')[0] ?? '') ?>"
                                    style="flex: 1; padding: 10px 14px; font-size: 13.5px; border-radius: 8px; border: 1px solid rgba(122, 162, 247, 0.25); background: rgba(22, 26, 43, 0.95); color: #c0caf5;">
                             <button type="button" id="btn-test-mail" class="update-btn" 
@@ -822,7 +874,7 @@ $commonMailSettings = [
                     <div style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center;">
                         <button type="submit" class="settings-save-btn" style="padding: 9px 20px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; border-radius: 8px;">
                             <i data-lucide="save" class="icon" style="width: 15px; height: 15px;"></i>
-                            <span>保存組態</span>
+                            <span>儲存設定</span>
                         </button>
                         <a href="https://resend.com/docs" target="_blank" rel="noopener noreferrer" 
                            class="update-btn" 

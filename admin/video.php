@@ -8,6 +8,7 @@ if (!isset($_SESSION['loggedin']) || !$_SESSION['loggedin']) {
 }
 
 require_once '../config/database.php';
+require_once '../config/security.php';
 require_once '../config/seal.php';
 require_once '../config/rss.php';
 require_once '../config/theme_helper.php';
@@ -17,6 +18,13 @@ require_once 'pagination.php';
 
 $db = Database::getInstance();
 $pdo = $db->getConnection();
+$auth = verifyActiveAdminSession($pdo);
+if (!$auth['ok']) {
+    http_response_code($auth['status']);
+    header('Location: /admin/login.php');
+    exit;
+}
+$adminCsrfToken = ensureAdminCsrfToken();
 $config = Database::getConfig($pdo);
 $sealCsrfToken = ensureSealCsrfToken();
 $activeSeals = getActiveSealMap($pdo);
@@ -46,11 +54,12 @@ $pagination_html = renderPagination($current_page, $total_pages);
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>影片管理後台 - 888 BOX</title>
     <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/admin.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="/static/css/admin/seal-controls.css?v=<?php echo time(); ?>">
+    <meta name="admin-csrf-token" content="<?= htmlspecialchars($adminCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
     <meta name="seal-csrf-token" content="<?= htmlspecialchars($sealCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
     <?php renderThemeStyles($pdo); ?>
     <style>
@@ -95,9 +104,9 @@ $pagination_html = renderPagination($current_page, $total_pages);
 </head>
 <body>
     <!-- Edit Modal -->
-    <div id="editModal" class="modal">
+    <div id="editModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
         <div class="modal-content">
-            <div class="modal-header">編輯影片資訊</div>
+            <div class="modal-header" id="editModalTitle">編輯影片資訊</div>
             <input type="hidden" id="editId">
             <input type="hidden" id="editHasPassword">
             <div class="form-group">
@@ -269,15 +278,23 @@ $pagination_html = renderPagination($current_page, $total_pages);
 
         document.getElementById('editPasswordAction').addEventListener('change', togglePasswordInput);
 
-        window.onclick = function(event) {
-            if (event.target == document.getElementById('editModal')) closeModal();
-        }
+        document.getElementById('editModal')?.addEventListener('click', (event) => {
+            if (event.target === document.getElementById('editModal')) closeModal();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && document.getElementById('editModal')?.style.display === 'block') {
+                closeModal();
+            }
+        });
+
+        const adminCsrfToken = document.querySelector('meta[name="admin-csrf-token"]')?.getAttribute('content') || '';
 
         function copyUrl(url) {
             navigator.clipboard.writeText(url).then(() => {
-                alert('網址已複製！');
+                window.UI?.showNotification('網址已複製！', 'success');
             }).catch(err => {
                 console.error('複製失敗', err);
+                window.UI?.showNotification('複製失敗', 'error');
             });
         }
 
@@ -287,9 +304,11 @@ $pagination_html = renderPagination($current_page, $total_pages);
             const formData = new FormData();
             formData.append('id', id);
             formData.append('path', path);
+            if (adminCsrfToken) formData.append('csrf_token', adminCsrfToken);
             
             fetch('/api_delete_video.php', {
                 method: 'POST',
+                headers: adminCsrfToken ? { 'X-CSRF-Token': adminCsrfToken } : {},
                 body: formData
             })
             .then(res => res.json())
@@ -300,13 +319,13 @@ $pagination_html = renderPagination($current_page, $total_pages);
                         card.style.opacity = '0';
                         setTimeout(() => card.remove(), 300);
                     }
-                    alert('刪除成功，RSS 已同步更新！');
+                    window.UI?.showNotification('刪除成功，RSS 已同步更新！', 'success');
                 } else {
-                    alert('刪除失敗：' + data.message);
+                    window.UI?.showNotification('刪除失敗：' + data.message, 'error');
                 }
             })
             .catch(err => {
-                alert('網路錯誤');
+                window.UI?.showNotification('網路錯誤', 'error');
                 console.error(err);
             });
         }

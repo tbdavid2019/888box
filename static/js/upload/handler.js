@@ -415,7 +415,12 @@ export class ImageHandler {
     }
 
     handleUploadResponse(xhr, imageIndex) {
-        const response = JSON.parse(xhr.responseText);
+        let response;
+        try {
+            response = JSON.parse(xhr.responseText);
+        } catch (error) {
+            return this.handleUploadError('解析伺服器回應失敗', imageIndex);
+        }
         
         if (xhr.status !== 200 || response.message || response.error) {
             return this.handleUploadError(response.error || response.message || '上傳失敗', imageIndex);

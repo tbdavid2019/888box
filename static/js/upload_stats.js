@@ -2,6 +2,7 @@
     const STORAGE_KEYS = {
         image: '888box.stats.image',
         video: '888box.stats.video',
+        audio: '888box.stats.audio',
         file: '888box.stats.file'
     };
 

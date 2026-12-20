@@ -19,10 +19,6 @@
         '圖片中心': 'Images',
         '影片中心': 'Videos',
         '文件中心': 'Files',
-        '圖片託管': 'Images',
-        '影片託管': 'Videos',
-        '文件託管': 'Files',
-        '聲音大廳': 'Audio',
         '支援 WebP 高效壓縮與瀑布流展示': 'WebP compression and waterfall gallery',
         '自動提取 MetaData 與 Podcast RSS 同步': 'Automatic metadata extraction and Podcast RSS sync',
         '支援 ZIP, PDF, Word 及 EPUB 線上閱讀': 'Online reading for ZIP, PDF, Word, and EPUB',
@@ -48,9 +44,10 @@
         '節省空間': 'Space saved',
         '示範站點': 'Demo site',
         '所有檔案皆為公開可見且可能被刪除': 'All files are public and may be deleted',
-        '圖片託管': 'Image hosting',
-        '影片託管': 'Video hosting',
-        '文件託管': 'File hosting',
+        '圖片託管': 'Images',
+        '影片託管': 'Videos',
+        '文件託管': 'Files',
+        '聲音大廳': 'Audio',
         '上傳與處理列表': 'Upload and processing queue',
         '🚀 上傳的影片將會自動加入至 Podcast 訂閱中！': '🚀 Uploaded videos are automatically added to the Podcast feed!',
         '🚀 上傳的音訊將會自動加入至 Podcast 訂閱中！': '🚀 Uploaded audio is automatically added to the Podcast feed!',
@@ -69,10 +66,6 @@
         '888 BOX 影片託管中心': '888 BOX Videos',
         '888 BOX 文件託管中心': '888 BOX Files',
         '888 BOX 聲音託管中心': '888 BOX Audio',
-        '圖片託管': 'Images',
-        '影片託管': 'Videos',
-        '文件託管': 'Files',
-        '聲音大廳': 'Audio',
         '圖片管理後台 - 888 BOX': 'Image Admin - 888 BOX',
         '影片管理後台 - 888 BOX': 'Video Admin - 888 BOX',
         '音訊管理後台 - 888 BOX': 'Audio Admin - 888 BOX',
@@ -316,7 +309,6 @@
             ? dynamicTranslated
             : replaceKnownPhrases(textFor(normalized, language), language);
         if (translated === normalized) return;
-        if (translated === normalized) return;
         node.nodeValue = value.replace(normalized, translated);
     }
 
@@ -343,8 +335,11 @@
         root.querySelectorAll?.('*').forEach(element => translateAttributes(element, language));
     }
 
+    let currentLanguage = 'zh-Hant';
+
     function applyLanguage(language) {
         if (!supportedLanguages.includes(language)) return;
+        currentLanguage = language;
         document.documentElement.lang = language;
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.dataset.i18n;
@@ -383,16 +378,16 @@
     }
 
     function init() {
-        const language = detectLanguage();
+        currentLanguage = detectLanguage();
         document.querySelectorAll('[data-language]').forEach(button => {
             button.addEventListener('click', () => applyLanguage(button.dataset.language));
         });
-        applyLanguage(language);
+        applyLanguage(currentLanguage);
         const observer = new MutationObserver(records => {
             records.forEach(record => {
                 record.addedNodes.forEach(node => {
-                    if (node.nodeType === Node.ELEMENT_NODE) translateTree(node, language);
-                    if (node.nodeType === Node.TEXT_NODE) translateTextNode(node, language);
+                    if (node.nodeType === Node.ELEMENT_NODE) translateTree(node, currentLanguage);
+                    if (node.nodeType === Node.TEXT_NODE) translateTextNode(node, currentLanguage);
                 });
             });
         });

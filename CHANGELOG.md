@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026.12.21] - 2026-12-21
+
+### 🛡️ Impeccable + EGM 全面盤點與安全性、無障礙、主題與文件修正
+- **安全性與授權強化**：
+  - 新增 `.dockerignore`，避免 `.git/`、`.github/`、`tests/`、`*.sync-conflict-*`、`*.local.md`、`*.py` 等非執行期檔案進入 Apache webroot。
+  - 於 `config/security.php` 新增共用 `ensureAdminCsrfToken()`、`verifyAdminCsrfToken()`、`verifyActiveAdminSession()` 輔助函式。
+  - `admin/settings.php` 補齊 `Cache-Control: no-store`、CSRF 權杖驗證、設定鍵名白名單（避免任意 POST 鍵寫入 `configs`），並修正儲存設定同步時的 PDO `$stmt` 覆寫錯誤。
+  - `api_delete_file.php`、`api_delete_video.php`、`api_delete_audio.php` 補齊啟用中管理員資料庫身分覆核與 CSRF 驗證；`api_delete_file.php` 強制僅接受 POST 並隱藏原始例外細節。
+  - `admin/file.php`、`admin/video.php`、`admin/audio.php` 補齊管理員身分覆核與 CSRF 傳遞，並修正 `admin/file.php` 內嵌 `onclick` 字串跳脫與迴圈內重複讀取設定。
+  - `index.php` 修正全能上傳佇列的 DOM XSS（改用 `textContent` / `setAttribute` / `addEventListener` 與 URL 協定檢查），並對 `$base` 進行 HTML/JSON-LD 安全轉義，外部連結補上 `rel="noopener noreferrer"`。
+  - `static/js/settings.js` 將 `generateRandomToken()` 由 `Math.random()` 改為 `crypto.getRandomValues()`。
+- **核心功能與 PWA 修復**：
+  - `static/js/upload_stats.js` 補齊遺漏的 `audio` 儲存鍵，修復音訊上傳統計永遠為 `0` 的問題。
+  - `static/js/i18n.js` 修正 `MutationObserver` 捕獲過期語系閉包的問題、移除重複判斷與重複字典鍵。
+  - `sw.js` 升級快取版本至 `888box-pwa-v11`，預快取 `theme-888.css` 與 `i18n.js`，並保留查詢字串避免 `?v=` 快取破壞失效；同步更新 `tests/pwa_lite_test.mjs`。
+  - `static/js/webmcp.js` 移除 ES Module 中永遠為 `null` 的 `document.currentScript`；`static/js/upload/handler.js` 為 `JSON.parse` 補上 `try/catch`。
+  - 移除 `upload_image.php` 與 `upload_file.php` 重複呼叫的 `renderThemeStyles($pdo)`。
+- **暖紙主題、對比度與無障礙（WCAG 2.2 AA）完善**：
+  - `config/theme_helper.php` 將 `.box-site-header` 預設值對齊暖紙藏紅花色票（消除深色閃爍）、修正 `body:has(.box-site-header)` 左右內距與手機換行限制、合併重複 `:root` 區塊。
+  - `static/css/theme-888.css` 去重 `:root` 變數與 `.badge-pass`、修正 `--share-action-ink` 為 `#fff9e8`、補齊 `.viewer-box` / `.audio-preview-container` / `.cd-center` / `.meta-item svg` / `.cta-icon-box` 暖紙覆蓋、對齊 `#6b21a8` 紫色語義色、移除裸 `main` 底色框、調整 `prefers-reduced-motion` 保留清晰狀態回饋。
+  - `static/css/admin/gallery.css` 修正 `pointer-events: none` 導致預覽連結無法點擊的問題、補上 `:focus-within` 與觸控裝置顯示規則，並將「加载失败」修正為繁體「載入失敗」。
+  - `static/css/admin/base.css`、`static/css/upload/base.css` 移除全域 `user-select: none` 與隱藏捲軸設定；`static/css/admin/components.css` 與 `modal.css` 改善安全區 (`safe-area-inset-bottom`)、分頁按鈕觸控尺寸與手機視窗捲動／Footer 換行。
+  - `index.php`、`upload_*.php`、`admin/*.php`、`view.php`、`seal.php`、`offline.html` 補齊 `viewport-fit=cover`、鍵盤可操作 dropzone、表單 `label for` 與獨立 `id`、`<button type="button">` 密碼切換與無障礙標籤、Modal `role="dialog"` 與 `Escape` 關閉、移除未靜音 `autoplay`、依資產類型輸出正確嵌入代碼、移除 `view.php` 單側邊框 (`side-tab`) 與 `admin/users.php` 未宣告字型警告。
+  - `seal.php` 補上 `.is-success`/`.is-error` 樣式、`aria-live` 與送出中按鈕禁用保護；`offline.html` 新增重新連線按鈕；修正 `upload_audio.php` 錯字（`any` → `任何`）及 `admin/settings.php` 殘留佔位字（`InsightFlare` → `888 BOX`、`保存組態` → `儲存設定`、`端口` → `連接埠`）。
+- **文件與專案中繼資料同步**：
+  - 修正 `README.md` 的 `STORAGE_TYPE=s3` → `STORAGE=s3`、PHP 版本需求、Watchtower 說明與手動建立管理員 SQL（補上 `role, status`）。
+  - 修正 `.env.example` 的 `MAX_UPLOADS_PER_DAY=100` 並補上 `MAX_AUDIO_SIZE=100`；修正 `package.json` 的 `license` 為 `AGPL-3.0`。
+
 ## [2026.12.07] - 2026-12-07
 
 ### 🧹 移除內建舊版 `containrrr/watchtower` Sidecar

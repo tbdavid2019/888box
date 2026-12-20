@@ -39,18 +39,17 @@ try {
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>888 BOX 圖片</title>
     <meta name="keywords" content="檔案託管,影片上傳,高效圖片壓縮,前後台設計,Podcast,自動生成RSS,AWS S3,本機儲存,多格式支援,瀑布流管理,管理後台,自訂壓縮率,尺寸限制">
     <meta name="description" content="一款專為個人需求設計的高效媒體託管解決方案，整合強大的圖片與影片處理功能。提供自訂壓縮率與尺寸設定，有效降低儲存成本。搭配 AWS S3 儲存（支援相容 S3 的各類雲端空間）及彈性的本機儲存選項。特色包含自動提取影片 MetaData、封面圖生成及 Podcast RSS 自動更新功能。">
-    <link rel="shortcut icon" href="static/favicon.svg">
+    <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
     <link rel="manifest" href="/static/site.webmanifest">
     <meta name="theme-color" content="#ffb010">
     <script defer src="/static/js/pwa.js?v=3"></script>
     <link rel="stylesheet" type="text/css" href="static/css/styles.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" type="text/css" href="static/css/seal-user-controls.css?v=<?php echo time(); ?>">
-    <?php renderThemeStyles($pdo); ?>
 
     <style>
         :root {
@@ -280,18 +279,18 @@ try {
                 <form id="uploadForm" enctype="multipart/form-data">
                     <!-- 上传框区域 -->
                     <div class="upload-section">
-                        <button id="deleteImageButton" class="deleteImageButton">
+                        <button type="button" id="deleteImageButton" class="deleteImageButton" aria-label="移除目前預覽圖片">
                             <i data-lucide="x" class="icon"></i>
                         </button>
-                        <div id="imageUploadBox" class="imageUploadBox" onclick="document.getElementById('imageInput').click();">
+                        <div id="imageUploadBox" class="imageUploadBox" role="button" tabindex="0" aria-label="拖曳或點擊選擇圖片" onclick="document.getElementById('imageInput').click();" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('imageInput').click(); }">
                             <i data-lucide="upload-cloud" class="icon upload-icon"></i>
                             <input type="file" id="imageInput" name="image[]" accept="image/png, image/jpeg, image/webp, image/svg+xml, image/gif" multiple>
                             <div id="imagePreviewContainer" class="imagePreviewContainer">
-                                <button id="prevButton" class="nav-button prev-button">
+                                <button type="button" id="prevButton" class="nav-button prev-button" aria-label="上一張圖片">
                                     <i data-lucide="chevron-left" class="icon"></i>
                                 </button>
                                 <img id="imagePreview" class="imagePreview" alt="">
-                                <button id="nextButton" class="nav-button next-button">
+                                <button type="button" id="nextButton" class="nav-button next-button" aria-label="下一張圖片">
                                     <i data-lucide="chevron-right" class="icon"></i>
                                 </button>
                                 <div id="imageCounter" class="image-counter"></div>

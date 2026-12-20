@@ -53,22 +53,6 @@
 /* ========================================
    全局样式
    ======================================== */
-* {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-}
-
-html {
-}
-
-a, button, input, #imageUploadBox, .copy-link-display {
-}
-
-p, span, h2, label, #pasteOrUrlInput {
-}
-
 a {
     transition: all 0.3s ease-in-out;
     text-decoration: none;
@@ -76,10 +60,6 @@ a {
 
 ::-webkit-input-placeholder {
     color: var(--text-placeholder);
-}
-
-::-webkit-scrollbar {
-    width: 0;
 }
 
 body {

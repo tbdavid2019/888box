@@ -135,7 +135,7 @@
 }
 
 .image-wrapper.load-error::before {
-    content: '加载失败';
+    content: '載入失敗';
     position: absolute;
     top: 50%;
     left: 50%;
@@ -162,9 +162,11 @@
     z-index: 20;
 }
 
-.gallery-item:hover .image-wrapper:not(.load-error) ~ .image-info {
+.gallery-item:hover .image-wrapper:not(.load-error) ~ .image-info,
+.gallery-item:focus-within .image-wrapper:not(.load-error) ~ .image-info {
     opacity: 1;
     transform: translateY(0) scale(1);
+    pointer-events: auto;
 }
 
 .info-p {
@@ -193,10 +195,19 @@
 }
 
 .gallery-item:hover .action-buttons,
+.gallery-item:focus-within .action-buttons,
 .multi-select-mode .gallery-item .action-buttons {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+}
+
+@media (hover: none) {
+    .gallery-item .action-buttons {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
 }
 
 /* 通用文字按鈕 */

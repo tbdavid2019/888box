@@ -14,12 +14,30 @@ if (!isset($_SESSION['loggedin']) || !$_SESSION['loggedin']) {
 require_once 'vendor/autoload.php';
 require_once 'config/database.php';
 require_once 'config/storage.php';
+require_once 'config/security.php';
 
 $db = Database::getInstance();
 $pdo = $db->getConnection();
+$auth = verifyActiveAdminSession($pdo);
+if (!$auth['ok']) {
+    ob_end_clean();
+    http_response_code($auth['status']);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['result' => 'error', 'message' => $auth['message']], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $config = Database::getConfig($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!verifyAdminCsrfToken()) {
+        ob_end_clean();
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['result' => 'error', 'message' => 'CSRF 驗證失敗，請重新整理頁面後再試'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $id = (int)($_POST['id'] ?? 0);
     
     if ($id <= 0) {

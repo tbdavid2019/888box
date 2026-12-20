@@ -2,8 +2,9 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffb010">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <title>目前離線 - 888 BOX</title>
     <style>
         :root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -11,7 +12,10 @@
         main { max-width: 440px; padding: 32px; border: 1px solid #9b8350; border-radius: 16px; background: #fff9e8; box-shadow: 0 8px 22px rgba(79, 58, 14, 0.1); }
         img { height: 96px; margin-bottom: 24px; width: 96px; }
         h1 { color: #17324d; font-size: 1.6rem; margin: 0 0 12px; }
-        p { color: #655a43; line-height: 1.7; margin: 0; }
+        p { color: #655a43; line-height: 1.7; margin: 0 0 20px; }
+        button { padding: 10px 24px; border-radius: 8px; border: 1px solid #6b5b38; background: #ffb010; color: #2b251a; font: inherit; font-weight: 700; cursor: pointer; }
+        button:hover { background: #f2a600; }
+        button:focus-visible { outline: 3px solid #17324d; outline-offset: 3px; }
     </style>
 </head>
 <body>
@@ -19,6 +23,7 @@
         <img src="/static/pwa-192.png" alt="888 BOX">
         <h1>目前沒有網路連線</h1>
         <p>你可以在恢復連線後重新整理頁面。上傳功能需要網路連線，最新資產資料與受保護內容也會在連線後顯示。</p>
+        <button type="button" onclick="window.location.reload()">重新連線</button>
     </main>
 </body>
 </html>

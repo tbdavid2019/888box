@@ -6,12 +6,10 @@
     position: fixed !important;
     z-index: 99999 !important;
     inset: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    background: rgba(10, 12, 20, 0.82) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    overflow-y: auto !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    background: rgba(43, 37, 26, 0.58) !important;
+    overflow: hidden !important;
     display: none;
     align-items: center !important;
     justify-content: center !important;
@@ -631,10 +629,21 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
     padding: 12px 20px;
     background: rgba(22, 26, 43, 0.98);
     border-top: 1px solid rgba(122, 162, 247, 0.16);
     flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+    .settings-footer-hint {
+        display: none;
+    }
+    .settings-modal-footer {
+        justify-content: flex-end;
+    }
 }
 
 .settings-footer-hint {

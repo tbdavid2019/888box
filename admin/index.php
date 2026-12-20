@@ -72,7 +72,7 @@ $pagination = renderPagination($current_page, $total_pages);
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>圖片管理後台 - 888 BOX</title>
     <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/admin.css?v=<?php echo time(); ?>">
@@ -157,7 +157,7 @@ function renderImagesList($images) {
             {$reportBadge}{$passBadge}{$sealBadge}
             <div class="image-wrapper">
                 <div class="image-placeholder"><div class="spinner"></div></div>
-                <img class="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{$url}" data-fancybox="gallery">
+                <img class="lazy" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{$url}" data-fancybox="gallery" alt="{$title}">
             </div>
             <div class="action-buttons">
                 <button class="img-btn share-btn" data-url="{$shareUrl}" title="複製分享連結">分享</button>
@@ -171,7 +171,7 @@ function renderImagesList($images) {
                 <p class="info-p">瀏覽：<span>{$image['view_count']} 次</span></p>
                 <div style="display:flex; justify-content: space-between; align-items: center; margin-top:5px;">
                     <span class="info-p" style="font-size:10px; color:#565f89;">IP: {$ip}</span>
-                    <a href="{$shareUrl}" target="_blank" style="color: #7aa2f7; text-decoration:none; font-size:12px;">預覽</a>
+                    <a href="{$shareUrl}" target="_blank" rel="noopener noreferrer" style="color: #7aa2f7; text-decoration:none; font-size:12px;">預覽</a>
                 </div>
             </div>
         </div>

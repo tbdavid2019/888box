@@ -294,12 +294,11 @@ $apiUploadUrl = rtrim($siteUrl, '/') . '/api.php?action=upload';
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
     <title>帳號管理後台 - 888 BOX</title>
     <link rel="shortcut icon" href="/static/favicon.svg">
     <link rel="stylesheet" href="/static/css/admin.css?v=<?= time(); ?>">
-    <link rel="stylesheet" href="/static/css/admin/shared.css?v=<?= time(); ?>">
     <?php renderThemeStyles($pdo); ?>
     <?php renderCustomTrackingCode($pdo); ?>
     <style>
@@ -640,7 +639,7 @@ $apiUploadUrl = rtrim($siteUrl, '/') . '/api.php?action=upload';
             gap: 8px;
         }
         .token-code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-family: '888box JetBrains Mono', '888box Maple Mono', ui-monospace, monospace;
             background: rgba(26, 27, 38, 0.8);
             padding: 4px 8px;
             border-radius: 6px;
@@ -832,7 +831,7 @@ $apiUploadUrl = rtrim($siteUrl, '/') . '/api.php?action=upload';
         }
         .code-block pre {
             margin: 0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-family: '888box JetBrains Mono', '888box Maple Mono', ui-monospace, monospace;
             font-size: 0.84rem;
             color: #7dcfff;
             overflow-x: auto;

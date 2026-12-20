@@ -10,7 +10,7 @@ This file guides coding agents working in `888box`.
 ## Project Shape
 
 - This is a lightweight PHP application with vanilla JavaScript and static CSS.
-- The product has evolved into a unified asset platform for images, videos, and files.
+- The product has evolved into a unified asset platform for images, videos, audio, and files.
 - The public portal lives at `index.php` and routes users to dedicated upload centers.
 - The main backend gateway is `api.php`; older entrypoints still exist but several are explicitly marked deprecated.
 - Admin UIs live under `admin/` and are split by asset type.
@@ -64,7 +64,7 @@ This file guides coding agents working in `888box`.
 - No first-party lint command exists.
 - No first-party formatter command exists.
 - No first-party typecheck command exists.
-- No first-party automated test suite exists.
+- Contract/regression tests live under `tests/*.mjs` (run with `node tests/<file>.mjs`) and `tests/cors_policy_test.php`; see `.github/workflows/ci.yml` for the CI test list.
 - Do not invent `npm test`, `npm run lint`, `phpunit`, `vitest`, or `jest` for this repo.
 - Vendor packages contain upstream tests, but those are not repository validation.
 

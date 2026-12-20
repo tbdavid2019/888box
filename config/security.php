@@ -181,3 +181,57 @@ function applySafeCurlOptions($ch): void {
     }
     curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
 }
+
+/**
+ * Ensure a per-session CSRF token exists for admin mutations.
+ */
+function ensureAdminCsrfToken(): string {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    if (empty($_SESSION['admin_csrf_token']) || !is_string($_SESSION['admin_csrf_token'])) {
+        $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['admin_csrf_token'];
+}
+
+/**
+ * Verify the submitted admin CSRF token against the session token.
+ */
+function verifyAdminCsrfToken(?string $token = null): bool {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        session_start();
+    }
+    $sessionToken = $_SESSION['admin_csrf_token'] ?? '';
+    if (!is_string($sessionToken) || $sessionToken === '') {
+        return false;
+    }
+    $candidate = $token;
+    if ($candidate === null || $candidate === '') {
+        $candidate = (string)($_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    }
+    return is_string($candidate) && $candidate !== '' && hash_equals($sessionToken, $candidate);
+}
+
+/**
+ * Re-verify that the current session belongs to an active admin user in SQLite.
+ *
+ * @return array{ok: bool, status: int, message: string, user?: array<string, mixed>}
+ */
+function verifyActiveAdminSession(PDO $pdo): array {
+    if (empty($_SESSION['loggedin'])) {
+        return ['ok' => false, 'status' => 401, 'message' => '請先登入'];
+    }
+    $userId = (int)($_SESSION['user_id'] ?? 0);
+    if ($userId <= 0) {
+        return ['ok' => false, 'status' => 401, 'message' => '請先登入'];
+    }
+    $stmt = $pdo->prepare('SELECT id, username, role, status FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$user || (int)($user['status'] ?? 0) === 0 || ($user['role'] ?? '') !== 'admin') {
+        return ['ok' => false, 'status' => 403, 'message' => '權限不足：僅啟用中的系統管理員可執行此操作'];
+    }
+    $_SESSION['role'] = 'admin';
+    return ['ok' => true, 'status' => 200, 'message' => '', 'user' => $user];
+}

@@ -16,8 +16,8 @@
     return;
   }
 
-  // Find script element to get custom endpoint if configured
-  const currentScript = document.currentScript || document.querySelector('script[data-mcp-url]');
+  // Find script element to get custom endpoint if configured (document.currentScript is null in ES modules)
+  const currentScript = document.querySelector('script[data-mcp-url]');
   const mcpUrl = currentScript?.getAttribute('data-mcp-url') || '/mcp.php';
 
   try {

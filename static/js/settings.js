@@ -2,8 +2,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('settings-modal');
     const settingsLinks = document.querySelectorAll('.settings-link');
 
-    const generateRandomToken = (length) => 
-        Array.from({length}, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random() * 62)]).join('');
+    const generateRandomToken = (length) => {
+        const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        const values = new Uint8Array(length);
+        crypto.getRandomValues(values);
+        return Array.from(values, (v) => charset[v % charset.length]).join('');
+    };
+
+    const getCsrfToken = () => {
+        const input = modal?.querySelector('input[name="csrf_token"]');
+        if (input?.value) return input.value;
+        return document.querySelector('meta[name="admin-csrf-token"]')?.getAttribute('content') || '';
+    };
 
     const closeModal = (modalElement) => {
         if (!modalElement) return;
@@ -43,10 +53,15 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const formData = new FormData();
             formData.append('action', action);
+            const csrfToken = getCsrfToken();
+            if (csrfToken) formData.append('csrf_token', csrfToken);
             
             const response = await fetch('settings.php', {
                 method: 'POST',
-                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                },
                 body: formData
             });
             
@@ -119,13 +134,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.toggle-password').forEach(btn => {
             btn.addEventListener('click', () => {
                 const input = btn.previousElementSibling;
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    btn.innerHTML = '<i data-lucide="eye-off" class="icon"></i>';
-                } else {
-                    input.type = 'password';
-                    btn.innerHTML = '<i data-lucide="eye" class="icon"></i>';
-                }
+                if (!input) return;
+                const willShow = input.type === 'password';
+                input.type = willShow ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', willShow ? 'true' : 'false');
+                btn.setAttribute('aria-label', willShow ? '隱藏密碼' : '顯示密碼');
+                btn.innerHTML = `<i data-lucide="${willShow ? 'eye-off' : 'eye'}" class="icon"></i>`;
                 if (window.lucide) lucide.createIcons();
             });
         });
@@ -204,9 +218,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
 
             try {
+                const csrfToken = getCsrfToken();
+                if (csrfToken && !formData.has('csrf_token')) formData.append('csrf_token', csrfToken);
                 const response = await fetch('settings.php', {
                     method: 'POST',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                    },
                     body: formData
                 });
                 
@@ -278,13 +297,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const secretKey = secretKeyInput ? secretKeyInput.value.trim() : '';
                 const formData = new FormData();
                 formData.append('action', 'test_turnstile');
+                const csrfToken = getCsrfToken();
+                if (csrfToken) formData.append('csrf_token', csrfToken);
                 if (secretKey) {
                     formData.append('secret_key', secretKey);
                 }
 
                 const response = await fetch('settings.php', {
                     method: 'POST',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                    },
                     body: formData
                 });
 
@@ -312,6 +336,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const form = document.getElementById('settings-form');
                 const formData = new FormData(form);
                 formData.append('action', 'test_mail');
+                const csrfToken = getCsrfToken();
+                if (csrfToken && !formData.has('csrf_token')) formData.append('csrf_token', csrfToken);
 
                 const testRecipientInput = document.getElementById('test-email-recipient');
                 const testRecipient = testRecipientInput ? testRecipientInput.value.trim() : '';
@@ -321,7 +347,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const response = await fetch('settings.php', {
                     method: 'POST',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                    },
                     body: formData
                 });
 
@@ -347,10 +376,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const formData = new FormData();
                     formData.append('action', 'test_storage');
                     formData.append('storage_type', btn.dataset.storage);
+                    const csrfToken = getCsrfToken();
+                    if (csrfToken) formData.append('csrf_token', csrfToken);
                     
                     const response = await fetch('settings.php', {
                         method: 'POST',
-                        headers: {'X-Requested-With': 'XMLHttpRequest'},
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                        },
                         body: formData
                     });
                     

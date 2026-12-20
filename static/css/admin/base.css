@@ -52,10 +52,6 @@
    全局样式
    ======================================== */
 * {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -70,11 +66,10 @@ a, button, input, img, .f-button, .fancybox__viewport.is-dragging {
 p, span, h2, label {
 }
 
-::-webkit-scrollbar { width: 0; }
 ::placeholder { color: var(--text-muted); }
 
 body {
-    padding: 20px 10px 40px 10px;
+    padding: 20px 10px calc(96px + env(safe-area-inset-bottom)) 10px;
     display: flex;
     flex-direction: column;
     align-items: center;

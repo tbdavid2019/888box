@@ -85,7 +85,7 @@ function renderThemeStyles($pdo) {
     }
     body:has(.box-site-header) {
         margin: 0 !important;
-        padding-top: 0 !important;
+        padding: 0 0 40px 0 !important;
     }
     
     h1, h2, h3, h4, h5, h6, 
@@ -97,8 +97,8 @@ function renderThemeStyles($pdo) {
     .btn.primary, .submit-btn, .btn-download, .password-gate button, .btn-copy, .btn-edit {
         background: <?= $theme['button'] ?> !important;
         color: <?= $theme['button_text'] ?> !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-        border: none !important;
+        box-shadow: 0 3px 8px rgba(150, 98, 0, 0.18) !important;
+        border: 1px solid <?= $theme['border_color'] ?> !important;
     }
     .login-container button {
         background: <?= $theme['button'] ?> !important;
@@ -151,7 +151,7 @@ function renderThemeStyles($pdo) {
         color: <?= $theme['link'] ?? $theme['accent'] ?>;
     }
     a:hover {
-        color: <?= $theme['title'] ?> !important;
+        color: <?= $theme['link_hover'] ?? $theme['title'] ?> !important;
     }
 
     .stats-badge {
@@ -166,7 +166,6 @@ function renderThemeStyles($pdo) {
         background: <?= $theme['overlay_deep'] ?> !important;
     }
 
-    :root {
         --nav-height: 60px;
         --nav-control-height: 34px;
         --nav-radius: 8px;
@@ -185,9 +184,7 @@ function renderThemeStyles($pdo) {
         border: 1px solid <?= $theme['border_color'] ?>;
         border-radius: 999px;
         background: <?= $theme['panel_bg'] ?>;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 4px 14px <?= $theme['shadow_color'] ?>;
     }
     .box-language-switcher-inline {
         position: static;
@@ -254,13 +251,11 @@ function renderThemeStyles($pdo) {
         box-sizing: border-box;
         padding: 8px clamp(14px, 2.5vw, 32px);
         color: <?= $theme['content'] ?>;
-        background: rgba(15, 18, 32, 0.94);
+        background: <?= $theme['button'] ?>;
         border-bottom: 1px solid <?= $theme['border_color'] ?>;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        flex-wrap: nowrap !important;
-        white-space: nowrap !important;
+        box-shadow: 0 4px 14px <?= $theme['shadow_color'] ?>;
+        flex-wrap: nowrap;
+        white-space: nowrap;
     }
     .box-site-header-left {
         display: inline-flex;
@@ -317,7 +312,6 @@ function renderThemeStyles($pdo) {
         background: <?= $theme['button'] ?>;
         border-color: <?= $theme['button'] ?>;
         font-weight: 700;
-        box-shadow: 0 2px 8px <?= $theme['shadow_color'] ?>;
     }
     .box-site-section-link.is-active svg {
         opacity: 1;
@@ -409,6 +403,7 @@ function renderThemeStyles($pdo) {
             justify-content: space-between;
             align-items: center;
             gap: 8px 12px;
+            white-space: normal;
             padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
         }
         .box-site-header-left {

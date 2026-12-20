@@ -152,9 +152,15 @@ function renderAdminFooter() {
         window.UI = {
             showNotification: function(msg, type) {
                 var toast = document.createElement('div');
+                var isError = type === 'error';
+                var isSuccess = type === 'success';
                 toast.className = 'admin-toast admin-toast-' + (type || 'info');
+                toast.setAttribute('role', isError ? 'alert' : 'status');
+                toast.setAttribute('aria-live', isError ? 'assertive' : 'polite');
                 toast.textContent = msg;
-                toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;padding:10px 18px;border-radius:8px;background:' + (type === 'error' ? '#f7768e' : (type === 'success' ? '#9ece6a' : '#7aa2f7')) + ';color:#1a1b26;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:all .3s ease;';
+                var bg = isError ? '#fee2e2' : (isSuccess ? '#dcfce7' : '#e0f2fe');
+                var fg = isError ? '#991b1b' : (isSuccess ? '#166534' : '#075985');
+                toast.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;padding:10px 18px;border-radius:8px;background:' + bg + ';color:' + fg + ';border:1px solid ' + fg + ';font-weight:700;box-shadow:0 8px 22px rgba(79,58,14,0.16);transition:opacity .3s ease,transform .3s ease;';
                 document.body.appendChild(toast);
                 setTimeout(function() {
                     toast.style.opacity = '0';

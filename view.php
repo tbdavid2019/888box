@@ -930,8 +930,7 @@ $jsonLd = [
             padding: 16px 18px;
             background: rgba(255, 255, 255, 0.035);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-left: 2px solid var(--accent-cyan, #7dcfff);
-            border-radius: 10px 14px 14px 10px;
+            border-radius: 12px;
         }
 
         .description-label {
@@ -1307,7 +1306,7 @@ $jsonLd = [
             </div>
         <?php elseif ($sealExhausted): ?>
             <div class="password-gate seal-gate">
-                <div style="margin-bottom: 20px; display: flex; justify-content: center;"><i data-lucide="flame" style="width: 52px; height: 52px; color: #ff7a90;"></i></div>
+                <div style="margin-bottom: 20px; display: flex; justify-content: center;"><i data-lucide="flame" class="seal-burned-icon" style="width: 52px; height: 52px;"></i></div>
                 <h2 style="margin-bottom: 12px;">此 Seal 已達瀏覽上限</h2>
                 <p>內容已停止提供。</p>
             </div>
@@ -1318,7 +1317,7 @@ $jsonLd = [
                 <form method="POST">
                     <input type="password" name="password" data-i18n-placeholder="passwordPlaceholder" placeholder="請輸入存取密碼" required autofocus>
                     <?php if (isset($error)): ?>
-                        <p style="color: #ff3b30; margin-bottom: 15px;" data-i18n="passwordError"><?= $error ?></p>
+                        <p class="status-error" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #991b1b; margin-bottom: 15px; display: inline-block;" data-i18n="passwordError"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
                     <?php endif; ?><br>
                     <button type="submit" data-i18n="verifyAndEnter">驗證並進入</button>
                 </form>
@@ -1354,15 +1353,15 @@ $jsonLd = [
 
             <div class="viewer-box">
                 <?php if ($type === 'image'): ?>
-                    <img src="<?= htmlspecialchars($url) ?>" alt="Image">
+                    <img src="<?= htmlspecialchars($url) ?>" alt="<?= htmlspecialchars($customTitle ?: basename($asset['path']), ENT_QUOTES, 'UTF-8') ?>">
                 <?php elseif ($type === 'video'): ?>
-                    <video src="<?= htmlspecialchars($url) ?>" controls autoplay></video>
+                    <video src="<?= htmlspecialchars($url) ?>" controls preload="metadata"></video>
                 <?php elseif ($type === 'audio'): ?>
                     <div class="audio-preview-container">
                         <div class="cd-disk" id="cdDisk">
                             <div class="cd-center"></div>
                         </div>
-                        <audio id="audioPlayer" src="<?= htmlspecialchars($url) ?>" controls autoplay></audio>
+                        <audio id="audioPlayer" src="<?= htmlspecialchars($url) ?>" controls preload="metadata"></audio>
                     </div>
                     <script>
                         document.addEventListener('DOMContentLoaded', () => {
@@ -1382,7 +1381,7 @@ $jsonLd = [
                         });
                     </script>
                 <?php elseif ($type === 'pdf'): ?>
-                    <embed src="/view.php?token=<?= urlencode((string)($asset['share_token'] ?? '')) ?>&pdf_inline=1" type="application/pdf" width="100%" height="600px">
+                    <embed src="/view.php?token=<?= urlencode((string)($asset['share_token'] ?? '')) ?>&pdf_inline=1" type="application/pdf" width="100%" height="600px" title="<?= htmlspecialchars($customTitle ?: basename($asset['path']), ENT_QUOTES, 'UTF-8') ?>">
                 <?php elseif ($type === 'text'): ?>
                     <div class="text-preview" role="region" aria-label="文字檔預覽">
                         <?php if ((int)$asset['size'] > TEXT_PREVIEW_MAX_BYTES): ?>
@@ -1453,8 +1452,8 @@ $jsonLd = [
                         </script>
                     <?php endif; ?>
                 <?php else: ?>
-                    <div style="text-align: center; color: #888;">
-                        <p data-i18n="previewUnsupported">此類型檔案暫不支援直接預覽</p>
+                    <div style="text-align: center;">
+                        <p class="preview-message" data-i18n="previewUnsupported">此類型檔案暫不支援直接預覽</p>
                     </div>
                 <?php endif; ?>
             </div>
@@ -1543,12 +1542,34 @@ $jsonLd = [
             updateSealCountdown();
             window.setInterval(updateSealCountdown, 1000);
         }
+        <?php
+        $embedLabel = $customTitle ?: ($type === 'image' ? 'image' : basename($asset['path']));
+        $escapedEmbedLabel = htmlspecialchars($customTitle ?: 'image', ENT_QUOTES, 'UTF-8');
+        $escapedEmbedUrl = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
+        if ($type === 'image') {
+            $embedMarkdown = '![' . $embedLabel . '](' . $url . ')';
+            $embedHtml = '<img src="' . $url . '" alt="' . $escapedEmbedLabel . '">';
+            $embedBbcode = '[img]' . $url . '[/img]';
+        } elseif ($type === 'video') {
+            $embedMarkdown = '[' . $embedLabel . '](' . $url . ')';
+            $embedHtml = '<video src="' . $escapedEmbedUrl . '" controls preload="metadata"></video>';
+            $embedBbcode = '[url=' . $url . ']' . $embedLabel . '[/url]';
+        } elseif ($type === 'audio') {
+            $embedMarkdown = '[' . $embedLabel . '](' . $url . ')';
+            $embedHtml = '<audio src="' . $escapedEmbedUrl . '" controls preload="metadata"></audio>';
+            $embedBbcode = '[url=' . $url . ']' . $embedLabel . '[/url]';
+        } else {
+            $embedMarkdown = '[' . $embedLabel . '](' . $url . ')';
+            $embedHtml = '<a href="' . $escapedEmbedUrl . '" target="_blank" rel="noopener noreferrer">' . htmlspecialchars($embedLabel, ENT_QUOTES, 'UTF-8') . '</a>';
+            $embedBbcode = '[url=' . $url . ']' . $embedLabel . '[/url]';
+        }
+        ?>
         const embedTemplates = {
             share: <?= json_encode($shareUrl) ?>,
             url: <?= json_encode($url) ?>,
-            markdown: <?= json_encode('![' . ($customTitle ?: 'image') . '](' . $url . ')') ?>,
-            html: <?= json_encode('<img src="' . $url . '" alt="' . htmlspecialchars($customTitle ?: 'image', ENT_QUOTES, 'UTF-8') . '">' ) ?>,
-            bbcode: <?= json_encode('[img]' . $url . '[/img]') ?>
+            markdown: <?= json_encode($embedMarkdown) ?>,
+            html: <?= json_encode($embedHtml) ?>,
+            bbcode: <?= json_encode($embedBbcode) ?>
         };
         const shareTranslations = {
             'zh-Hant': {
@@ -1742,7 +1763,7 @@ $jsonLd = [
                     showReportToast(shareText('reportFailed') + (data.data.message || (shareLanguage === 'en' ? 'Please try again later.' : '請稍後再試')), true);
                 }
             })
-            .catch(() => showReportToast('網路錯誤，請稍後再試', true))
+            .catch(() => showReportToast(shareText('networkError'), true))
             .finally(() => {
                 button.disabled = false;
                 button.innerHTML = originalContent;

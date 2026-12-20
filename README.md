@@ -223,12 +223,11 @@ flowchart LR
     B --> C[建置 amd64 與 arm64 映像]
     C --> D[發布版本與 commit 標籤]
     D --> E[發布 latest 與版本標籤]
-    E --> F[四台 Watchtower 依 scope 更新容器]
+    E --> F[主機手動或排程拉取更新容器]
 ```
 
 - **多架構一致發布**：同一個多架構映像支援 `linux/amd64` 與 `linux/arm64`；主機 image ID 會依架構不同，映像 revision 與版本保持一致。
-- **scope 隔離**：`WATCHTOWER_SCOPE=888box` 與容器標籤讓 Watchtower 只更新 888box。
-- **自動收斂**：Watchtower 每五分鐘檢查 `latest`，所有主機會在各自下一次輪詢後更新。
+- **更新方式**：目前已移除內建舊版 `containrrr/watchtower` sidecar 與 `WATCHTOWER_SCOPE` label，改由各部署主機的 `ghcr.io/nicholas-fedor/watchtower:latest` 依 `com.centurylinklabs.watchtower.enable=true` 管理自動更新（或手動執行 `docker compose pull && docker compose up -d`）。
 - **資料持久化**：上傳檔案與 SQLite 資料庫透過 `./storage` 掛載至宿主機，映像更新保留現有資料。
 
 ---
@@ -239,7 +238,7 @@ flowchart LR
 
 ### AWS S3 / CloudFront 配置範例
 ```ini
-STORAGE_TYPE=s3
+STORAGE=s3
 S3_ACCESS_KEY_ID=your_access_key
 S3_ACCESS_KEY_SECRET=your_secret_key
 S3_BUCKET=your_bucket_name
@@ -267,7 +266,7 @@ sudo chown -R 33:33 ./storage
 若未透過 `install.sh` 建立帳號，可隨時透過以下指令建立管理員（請替換 `YOUR_USER` 與 `YOUR_PASS`）：
 
 ```bash
-docker exec -it 888box php -r "$u='YOUR_USER'; $p='YOUR_PASS'; $pdo = new PDO('sqlite:/var/www/html/storage/database.db'); $h = password_hash($p, PASSWORD_DEFAULT); $t = bin2hex(random_bytes(16)); $stmt = $pdo->prepare('INSERT OR REPLACE INTO users (username, password, token) VALUES (?, ?, ?)'); $stmt->execute([$u, $h, $t]); echo \"User $u created.\n\";"
+docker exec -it 888box php -r "$u='YOUR_USER'; $p='YOUR_PASS'; $pdo = new PDO('sqlite:/var/www/html/storage/database.db'); $h = password_hash($p, PASSWORD_DEFAULT); $t = bin2hex(random_bytes(16)); $stmt = $pdo->prepare('INSERT OR REPLACE INTO users (username, password, token, role, status) VALUES (?, ?, ?, \"admin\", 1)'); $stmt->execute([$u, $h, $t]); echo \"User $u created.\n\";"
 ```
 
 ### 3. 查看每日上傳額度
@@ -279,7 +278,7 @@ docker exec -it 888box php -r '$pdo = new PDO("sqlite:/var/www/html/storage/data
 
 ## 🛠️ 開發與架構說明
 
-- **後端環境**：PHP 8.1+ (Apache Prefork, pdo_sqlite, gd, imagick, exif, fileinfo)
+- **後端環境**：PHP 8.4+（Dockerfile 固定使用 `php:8.5.12-apache`，含 pdo_sqlite, gd, imagick, exif, fileinfo）
 - **前端架構**：原生 Vanilla ES Modules，整合 100% 離線向量圖示庫 Lucide Icons
 - **本機資料庫**：SQLite 3（存放於 `storage/database.db`，由 `config/schema.php` 自動維護核心 Schema）
 - **多媒體處理**：FFmpeg & ImageMagick（容器內建）

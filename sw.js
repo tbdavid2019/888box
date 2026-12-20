@@ -1,5 +1,5 @@
 const CACHE_PREFIX = '888box-pwa-';
-const CACHE_NAME = '888box-pwa-v10';
+const CACHE_NAME = '888box-pwa-v11';
 const OFFLINE_URL = '/offline.html';
 const NETWORK_ONLY_PATHS = [
     '/admin/',
@@ -20,6 +20,8 @@ const PRECACHE_URLS = [
     '/static/pwa-maskable-512.png',
     '/static/css/fonts.css',
     '/static/css/portal.css',
+    '/static/css/theme-888.css',
+    '/static/js/i18n.js',
     '/static/js/lucide.min.js',
     '/static/js/pwa.js',
     '/static/fonts/JetBrainsMono-Medium.woff2',
@@ -91,6 +93,5 @@ async function cacheStaticAsset(request) {
 
 function createStaticCacheKey(request) {
     const url = new URL(request.url);
-    url.search = '';
     return new Request(url.toString());
 }
