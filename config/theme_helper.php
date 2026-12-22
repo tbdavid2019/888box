@@ -166,6 +166,7 @@ function renderThemeStyles($pdo) {
         background: <?= $theme['overlay_deep'] ?> !important;
     }
 
+    :root {
         --nav-height: 60px;
         --nav-control-height: 34px;
         --nav-radius: 8px;

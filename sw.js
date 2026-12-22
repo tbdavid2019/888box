@@ -1,5 +1,5 @@
 const CACHE_PREFIX = '888box-pwa-';
-const CACHE_NAME = '888box-pwa-v11';
+const CACHE_NAME = '888box-pwa-v12';
 const OFFLINE_URL = '/offline.html';
 const NETWORK_ONLY_PATHS = [
     '/admin/',
@@ -83,15 +83,28 @@ async function cacheStaticAsset(request) {
         return cachedResponse;
     }
 
-    const response = await fetch(request);
-    if (response.ok) {
-        await cache.put(cacheKey, response.clone());
-    }
+    try {
+        const response = await fetch(request);
+        if (response.ok) {
+            await cache.put(cacheKey, response.clone());
+        }
 
-    return response;
+        return response;
+    } catch (error) {
+        // 離線時退回無查詢字串的預快取項目（頁面帶 ?v= 參數、預快取沒有）
+        const precachedResponse = await cache.match(createStaticCacheKey(request, true));
+        if (precachedResponse) {
+            return precachedResponse;
+        }
+
+        throw error;
+    }
 }
 
-function createStaticCacheKey(request) {
+function createStaticCacheKey(request, ignoreSearch = false) {
     const url = new URL(request.url);
+    if (ignoreSearch) {
+        url.search = '';
+    }
     return new Request(url.toString());
 }
