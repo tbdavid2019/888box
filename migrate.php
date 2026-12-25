@@ -349,7 +349,7 @@ if ($step === 0) {
                     <?php endif; ?>
                 </div>
                 
-                <div style="margin-top: 20px; padding: 15px; background: rgba(255, 152, 0, 0.1); border-radius: 8px; border-left: 4px solid #ff9800;">
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255, 152, 0, 0.1); border-radius: 8px; border: 1px solid rgba(255, 152, 0, 0.55);">
                     <p style="margin: 0 0 10px 0;"><strong>⚠️ 重要提示：</strong></p>
                     <ol style="margin: 0; padding-left: 25px; line-height: 1.8;">
                         <li>删除此迁移脚本文件：migrate.php</li>
