@@ -72,13 +72,18 @@ body {
 }
 
 .brand-box-icon {
-    font-family: "Material Symbols Outlined";
-    font-weight: 600;
-    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: #ff7a1a;
-    font-size: 3.2rem;
+    font-size: 3.1rem;
     line-height: 1;
-    font-variation-settings: "FILL" 0, "wght" 600, "GRAD" 0, "opsz" 48;
+}
+
+.brand-box-icon svg {
+    display: block;
+    width: 1em;
+    height: 1em;
 }
 
 .header p {
