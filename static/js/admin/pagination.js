@@ -50,7 +50,18 @@ document.addEventListener('DOMContentLoaded', () => {
             toggle(true);
         });
 
-        input.addEventListener('keypress', (e) => {
+        let isPageComposing = false;
+        let lastPageCompEndAt = 0;
+        input.addEventListener('compositionstart', () => { isPageComposing = true; });
+        input.addEventListener('compositionend', () => {
+            isPageComposing = false;
+            lastPageCompEndAt = Date.now();
+        });
+        input.addEventListener('blur', () => { isPageComposing = false; });
+
+        input.addEventListener('keydown', (e) => {
+            const isIme = e.isComposing || isPageComposing || e.keyCode === 229 || (Date.now() - lastPageCompEndAt < 80);
+            if (isIme) return;
             if (e.key === 'Enter') {
                 e.preventDefault();
                 const page = parseInt(input.value, 10);

@@ -453,7 +453,18 @@ function setupPageInput() {
     
     DOM.pageDisplay.addEventListener('click', () => toggle(true));
     
-    input.addEventListener('keypress', (e) => {
+    let isPageComposing = false;
+    let lastPageCompEndAt = 0;
+    input.addEventListener('compositionstart', () => { isPageComposing = true; });
+    input.addEventListener('compositionend', () => {
+        isPageComposing = false;
+        lastPageCompEndAt = Date.now();
+    });
+    input.addEventListener('blur', () => { isPageComposing = false; });
+
+    input.addEventListener('keydown', (e) => {
+        const isIme = e.isComposing || isPageComposing || e.keyCode === 229 || (Date.now() - lastPageCompEndAt < 80);
+        if (isIme) return;
         if (e.key === 'Enter') {
             const page = parseInt(input.value);
             const totalPages = parseInt(DOM.pageDisplay.textContent.split('/')[1]);
