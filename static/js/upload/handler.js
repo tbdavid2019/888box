@@ -41,13 +41,17 @@ export class ImageHandler {
             if (files.length > 0) this.processFiles(files);
         });
 
-        // URL输入自动检测
-        this.dom.pasteOrUrlInput.addEventListener('input', (event) => {
+        // URL输入自动检测 (含 CJK IME 組字防護)
+        let urlComposing = false;
+        let urlLastCompEndAt = 0;
+        const scheduleUrlAutoUpload = () => {
             clearTimeout(this.urlInputTimeout);
-            const urlInput = event.target.value.trim();
+            if (urlComposing) return;
+            const urlInput = this.dom.pasteOrUrlInput.value.trim();
             if (!urlInput) return;
-            
+
             this.urlInputTimeout = setTimeout(() => {
+                if (urlComposing || (urlLastCompEndAt && Date.now() - urlLastCompEndAt < 120)) return;
                 try {
                     const url = new URL(urlInput);
                     if (url.protocol === 'http:' || url.protocol === 'https:') {
@@ -55,6 +59,25 @@ export class ImageHandler {
                     }
                 } catch (e) {}
             }, 500);
+        };
+        this.dom.pasteOrUrlInput.addEventListener('compositionstart', () => {
+            urlComposing = true;
+            clearTimeout(this.urlInputTimeout);
+        });
+        this.dom.pasteOrUrlInput.addEventListener('compositionend', () => {
+            urlComposing = false;
+            urlLastCompEndAt = Date.now();
+            scheduleUrlAutoUpload();
+        });
+        this.dom.pasteOrUrlInput.addEventListener('blur', () => {
+            urlComposing = false;
+        });
+        this.dom.pasteOrUrlInput.addEventListener('input', (event) => {
+            if (event.isComposing || urlComposing) {
+                clearTimeout(this.urlInputTimeout);
+                return;
+            }
+            scheduleUrlAutoUpload();
         });
 
         // 阻止表单提交

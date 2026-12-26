@@ -60,8 +60,11 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('blur', () => { isPageComposing = false; });
 
         input.addEventListener('keydown', (e) => {
-            const isIme = e.isComposing || isPageComposing || e.keyCode === 229 || (Date.now() - lastPageCompEndAt < 80);
-            if (isIme) return;
+            const isIme = e.isComposing || isPageComposing || e.keyCode === 229 || (lastPageCompEndAt && Date.now() - lastPageCompEndAt < 120);
+            if (isIme) {
+                if (e.key === 'Enter') e.preventDefault();
+                return;
+            }
             if (e.key === 'Enter') {
                 e.preventDefault();
                 const page = parseInt(input.value, 10);
