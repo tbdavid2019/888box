@@ -39,9 +39,7 @@ class Update888BoxUpstreamTest(unittest.TestCase):
     def test_main_updates_php_magika_composer_and_changelog(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
-            (tmp_root / ".github/workflows").mkdir(parents=True)
             shutil.copy2(ROOT / "Dockerfile", tmp_root / "Dockerfile")
-            shutil.copy2(ROOT / ".github/workflows/ci.yml", tmp_root / ".github/workflows/ci.yml")
             shutil.copy2(ROOT / "package.json", tmp_root / "package.json")
             shutil.copy2(ROOT / "composer.json", tmp_root / "composer.json")
             shutil.copy2(ROOT / "CHANGELOG.md", tmp_root / "CHANGELOG.md")
@@ -68,7 +66,6 @@ class Update888BoxUpstreamTest(unittest.TestCase):
             with (
                 mock.patch.object(self.updater, "ROOT", tmp_root),
                 mock.patch.object(self.updater, "DOCKERFILE", tmp_root / "Dockerfile"),
-                mock.patch.object(self.updater, "CI_YML", tmp_root / ".github/workflows/ci.yml"),
                 mock.patch.object(self.updater, "PACKAGE", tmp_root / "package.json"),
                 mock.patch.object(self.updater, "COMPOSER", tmp_root / "composer.json"),
                 mock.patch.object(self.updater, "CHANGELOG", tmp_root / "CHANGELOG.md"),
@@ -82,9 +79,6 @@ class Update888BoxUpstreamTest(unittest.TestCase):
 
             self.assertIn("FROM php:8.5.99-apache", (tmp_root / "Dockerfile").read_text(encoding="utf-8"))
             self.assertIn("cli/v1.9.0/magika-installer.sh", (tmp_root / "Dockerfile").read_text(encoding="utf-8"))
-            ci_text = (tmp_root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-            self.assertIn("php-version: '8.5.99'", ci_text)
-            self.assertIn("cli/v1.9.0/magika-installer.sh", ci_text)
             self.assertIn(["composer", "update", "--no-interaction", "--no-progress"], calls)
             changelog = (tmp_root / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertIn("8.5.99", changelog)

@@ -16,7 +16,6 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = ROOT / "Dockerfile"
-CI_YML = ROOT / ".github/workflows/ci.yml"
 PACKAGE = ROOT / "package.json"
 COMPOSER = ROOT / "composer.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
@@ -84,11 +83,6 @@ def update_php_version() -> tuple[str, str] | None:
         ),
         encoding="utf-8",
     )
-    ci = CI_YML.read_text(encoding="utf-8")
-    CI_YML.write_text(
-        ci.replace(f"php-version: '{current}'", f"php-version: '{latest}'"),
-        encoding="utf-8",
-    )
     return current, latest
 
 
@@ -131,11 +125,6 @@ def update_magika_cli() -> tuple[str, str] | None:
 
     DOCKERFILE.write_text(
         dockerfile.replace(f"cli/{current}/magika-installer.sh", f"cli/{latest}/magika-installer.sh"),
-        encoding="utf-8",
-    )
-    ci = CI_YML.read_text(encoding="utf-8")
-    CI_YML.write_text(
-        ci.replace(f"cli/{current}/magika-installer.sh", f"cli/{latest}/magika-installer.sh"),
         encoding="utf-8",
     )
     return current, latest

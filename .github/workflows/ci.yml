@@ -15,10 +15,18 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Set up PHP 8.5.12
+      - name: Read toolchain versions from Dockerfile
+        id: toolchain
+        run: |
+          php_ver=$(sed -n 's/^FROM php:\([0-9.]*\)-apache/\1/p' Dockerfile | head -n1)
+          magika_ver=$(sed -n 's#.*magika/releases/download/cli/\(v[0-9.]*\)/magika-installer.sh.*#\1#p' Dockerfile | head -n1)
+          echo "php=${php_ver:-8.5}" >> "$GITHUB_OUTPUT"
+          echo "magika=${magika_ver:-v1.0.2}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5.12'
+          php-version: ${{ steps.toolchain.outputs.php }}
           extensions: sqlite3, pdo_sqlite, curl, gd, mbstring, dom, fileinfo
           coverage: none
 
@@ -34,7 +42,7 @@ jobs:
 
       - name: Install Google Magika CLI
         run: |
-          curl -LsSf https://github.com/google/magika/releases/download/cli/v1.0.2/magika-installer.sh | sh
+          curl -LsSf "https://github.com/google/magika/releases/download/cli/${{ steps.toolchain.outputs.magika }}/magika-installer.sh" | sh
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Run Test Suites & Security Regressions

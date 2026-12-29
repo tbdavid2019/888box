@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Dockerfile .github/workflows/ci.yml composer.json vendor/ package.json CHANGELOG.md
+          git add Dockerfile composer.json vendor/ package.json CHANGELOG.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(deps): automated weekly upstream update [${{ steps.deps.outputs.calver }}]"
             git fetch origin main
