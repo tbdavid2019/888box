@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [2026.12.29] - 2026-12-29 - 每週上游環境與相依套件自動更新
 
+- **Composer 套件安全更新（含 `vendor/`）**：`aws/aws-sdk-php` (`3.337.3` → `3.416.0`)。
+
+## [2026.12.29] - 2026-12-29 - 每週上游環境與相依套件自動更新
+
 - **PHP 執行環境 (`8.5.12` → `8.5.14`)**：同步更新 `Dockerfile` 與 `.github/workflows/ci.yml`。
 - **Google Magika CLI (`v1.0.2` → `v1.1.0`)**：同步更新 `Dockerfile` 與 CI 驗證腳本。
 - **Composer 套件安全更新（含 `vendor/`）**：`aliyuncs/oss-sdk-php` (`2.7.2` → `2.7.3`), `aws/aws-sdk-php` (`3.336.4` → `3.416.0`)。
