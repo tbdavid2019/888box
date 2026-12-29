@@ -53,7 +53,7 @@ class Update888BoxUpstreamTest(unittest.TestCase):
 
             calls = []
 
-            def fake_run(cmd, cwd=None, check=False, capture_output=False, text=False, timeout=120):
+            def fake_run(cmd, cwd=None, env=None, check=False, capture_output=False, text=False, timeout=120):
                 calls.append(cmd)
                 if cmd[:2] == ["composer", "outdated"]:
                     out = json.dumps({

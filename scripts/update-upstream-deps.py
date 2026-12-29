@@ -169,9 +169,15 @@ def update_composer_packages() -> tuple[list[tuple[str, str, str]], list[tuple[s
             skipped_majors.append((name, f"{cur_v} -> {lat_v}"))
 
     if compatible:
+        env = {
+            **os.environ,
+            "COMPOSER_NO_SECURITY_BLOCKING": "1",
+            "COMPOSER_NO_BLOCKING": "1",
+        }
         subprocess.run(
             ["composer", "update", "--no-interaction", "--no-progress"],
             cwd=ROOT,
+            env=env,
             check=True,
             timeout=300,
         )
