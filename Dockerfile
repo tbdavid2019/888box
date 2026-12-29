@@ -1,6 +1,6 @@
 # PHP 8.1 reached end of life on 2025-12-31. PHP 8.5.12 is the current
 # security release; pin it so every image build contains the verified fix set.
-FROM php:8.5.12-apache
+FROM php:8.5.14-apache
 
 # 设置工作目录
 WORKDIR /var/www/html
@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 安装 Google Magika 独立二進制 (內建深度學習模型，支援 amd64/arm64 離線本地推論)
-RUN CARGO_HOME=/usr/local curl -LsSf https://github.com/google/magika/releases/download/cli/v1.0.2/magika-installer.sh | CARGO_HOME=/usr/local sh \
+RUN CARGO_HOME=/usr/local curl -LsSf https://github.com/google/magika/releases/download/cli/v1.1.0/magika-installer.sh | CARGO_HOME=/usr/local sh \
     && magika --version
 
 # 安装 PHP 扩展
