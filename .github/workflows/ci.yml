@@ -19,9 +19,9 @@ jobs:
         id: toolchain
         run: |
           php_ver=$(sed -n 's/^FROM php:\([0-9.]*\)-apache/\1/p' Dockerfile | head -n1)
-          magika_ver=$(sed -n 's#.*magika/releases/download/cli/\(v[0-9.]*\)/magika-installer.sh.*#\1#p' Dockerfile | head -n1)
+          magika_url=$(sed -n 's#.*\(https://github\.com/google/magika/releases/download/cli/v[0-9.]*/[^ ]*installer\.sh\).*#\1#p' Dockerfile | head -n1)
           echo "php=${php_ver:-8.5}" >> "$GITHUB_OUTPUT"
-          echo "magika=${magika_ver:-v1.0.2}" >> "$GITHUB_OUTPUT"
+          echo "magika_url=${magika_url:-https://github.com/google/magika/releases/download/cli/v1.1.0/magika-cli-installer.sh}" >> "$GITHUB_OUTPUT"
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -42,7 +42,7 @@ jobs:
 
       - name: Install Google Magika CLI
         run: |
-          curl -LsSf "https://github.com/google/magika/releases/download/cli/${{ steps.toolchain.outputs.magika }}/magika-installer.sh" | sh
+          curl -LsSf "${{ steps.toolchain.outputs.magika_url }}" | sh
           echo "$HOME/.cargo/bin" >> $GITHUB_PATH
 
       - name: Run Test Suites & Security Regressions

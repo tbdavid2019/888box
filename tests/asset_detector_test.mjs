@@ -53,7 +53,10 @@ const audioLogic = readFileSync(resolve(projectRoot, 'config/audio_logic.php'), 
 assert(audioLogic.includes('AssetDetector::isDangerous'), 'config/audio_logic.php must check AssetDetector::isDangerous.');
 
 const dockerfile = readFileSync(resolve(projectRoot, 'Dockerfile'), 'utf8');
-assert(dockerfile.includes('magika-installer.sh'), 'Dockerfile must install Magika via official installer.');
+assert(
+    dockerfile.includes('magika-cli-installer.sh') || dockerfile.includes('magika-installer.sh'),
+    'Dockerfile must install Magika via official installer.',
+);
 assert(dockerfile.includes('magika --version'), 'Dockerfile must verify magika installation.');
 
 // 3. Live Magika verification (if installed on runner)

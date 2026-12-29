@@ -29,12 +29,13 @@ class Update888BoxUpstreamTest(unittest.TestCase):
 
     def test_find_latest_magika_ignores_prerelease_and_major_bump(self) -> None:
         releases = [
-            {"tag_name": "cli/v2.0.0", "draft": False, "prerelease": False},
-            {"tag_name": "cli/v1.9.0-rc1", "draft": False, "prerelease": True},
-            {"tag_name": "cli/v1.0.2", "draft": False, "prerelease": False},
-            {"tag_name": "cli/v1.1.0", "draft": False, "prerelease": False},
+            {"tag_name": "cli/v2.0.0", "draft": False, "prerelease": False, "assets": [{"name": "magika-cli-installer.sh"}]},
+            {"tag_name": "cli/v1.9.0-rc1", "draft": False, "prerelease": True, "assets": [{"name": "magika-cli-installer.sh"}]},
+            {"tag_name": "cli/v1.8.0", "draft": False, "prerelease": False, "assets": [{"name": "unrelated.tar.gz"}]},
+            {"tag_name": "cli/v1.0.2", "draft": False, "prerelease": False, "assets": [{"name": "magika-installer.sh"}]},
+            {"tag_name": "cli/v1.1.0", "draft": False, "prerelease": False, "assets": [{"name": "magika-cli-installer.sh"}]},
         ]
-        self.assertEqual(self.updater.find_latest_magika_in_major(1, releases), "v1.1.0")
+        self.assertEqual(self.updater.find_latest_magika_in_major(1, releases), ("v1.1.0", "magika-cli-installer.sh"))
 
     def test_main_updates_php_magika_composer_and_changelog(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -47,7 +48,7 @@ class Update888BoxUpstreamTest(unittest.TestCase):
             def fake_fetch(url: str, timeout: int = 30):
                 if "php.net" in url:
                     return {"version": "8.5.99"}
-                return [{"tag_name": "cli/v1.9.0", "draft": False, "prerelease": False}]
+                return [{"tag_name": "cli/v1.9.0", "draft": False, "prerelease": False, "assets": [{"name": "magika-cli-installer.sh"}]}]
 
             calls = []
 
@@ -78,7 +79,7 @@ class Update888BoxUpstreamTest(unittest.TestCase):
                 self.updater.main()
 
             self.assertIn("FROM php:8.5.99-apache", (tmp_root / "Dockerfile").read_text(encoding="utf-8"))
-            self.assertIn("cli/v1.9.0/magika-installer.sh", (tmp_root / "Dockerfile").read_text(encoding="utf-8"))
+            self.assertIn("cli/v1.9.0/magika-cli-installer.sh", (tmp_root / "Dockerfile").read_text(encoding="utf-8"))
             self.assertIn(["composer", "update", "--no-interaction", "--no-progress"], calls)
             changelog = (tmp_root / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertIn("8.5.99", changelog)

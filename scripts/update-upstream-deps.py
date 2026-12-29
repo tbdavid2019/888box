@@ -86,9 +86,9 @@ def update_php_version() -> tuple[str, str] | None:
     return current, latest
 
 
-def find_latest_magika_in_major(major: int, releases: list[dict[str, Any]]) -> str | None:
+def find_latest_magika_in_major(major: int, releases: list[dict[str, Any]]) -> tuple[str, str] | None:
     best_t: tuple[int, int, int] | None = None
-    best_v: str | None = None
+    best_result: tuple[str, str] | None = None
     for rel in releases:
         if rel.get("draft") or rel.get("prerelease"):
             continue
@@ -100,31 +100,44 @@ def find_latest_magika_in_major(major: int, releases: list[dict[str, Any]]) -> s
         parsed = parse_semver(ver)
         if not parsed or parsed[0] != major:
             continue
+        asset_names = {str(a.get("name", "")) for a in rel.get("assets", []) if isinstance(a, dict)}
+        installer = None
+        for candidate in ("magika-cli-installer.sh", "magika-installer.sh"):
+            if candidate in asset_names:
+                installer = candidate
+                break
+        if not installer:
+            continue
         if best_t is None or parsed > best_t:
             best_t = parsed
-            best_v = ver
-    return best_v
+            best_result = (ver, installer)
+    return best_result
 
 
 def update_magika_cli() -> tuple[str, str] | None:
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
-    m_df = re.search(r"magika/releases/download/cli/(v\d+\.\d+\.\d+)/magika-installer\.sh", dockerfile)
+    m_df = re.search(
+        r"magika/releases/download/cli/(v\d+\.\d+\.\d+)/([^/\s]+-installer\.sh)",
+        dockerfile,
+    )
     if not m_df:
         raise ValueError("Could not find Magika CLI URL in Dockerfile")
     current = m_df.group(1)
+    current_asset = m_df.group(2)
     parsed_cur = parse_semver(current)
     assert parsed_cur is not None
 
     releases = fetch_json(MAGIKA_RELEASES_URL)
-    latest = find_latest_magika_in_major(parsed_cur[0], releases)
-    if not latest:
+    latest_info = find_latest_magika_in_major(parsed_cur[0], releases)
+    if not latest_info:
         return None
+    latest, latest_asset = latest_info
     parsed_lat = parse_semver(latest)
-    if not parsed_lat or parsed_lat <= parsed_cur:
+    if not parsed_lat or (parsed_lat <= parsed_cur and latest_asset == current_asset):
         return None
 
     DOCKERFILE.write_text(
-        dockerfile.replace(f"cli/{current}/magika-installer.sh", f"cli/{latest}/magika-installer.sh"),
+        dockerfile.replace(f"cli/{current}/{current_asset}", f"cli/{latest}/{latest_asset}"),
         encoding="utf-8",
     )
     return current, latest
